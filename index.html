@@ -54,6 +54,8 @@ body{
   border:1px solid rgba(43,28,23,.18);border-radius:999px;background:rgba(252,248,242,.72);color:var(--muted);text-decoration:none;font-size:14.5px;transition:background .2s,border-color .2s}
 .ig b{color:var(--ink);font-weight:500}
 .ig:hover{background:var(--paper);border-color:var(--ox)}
+.event-mode .welcome,.event-mode .ig{display:none!important}
+.event-mode .hero{padding-bottom:28px}
 
 /* ---------- cards ---------- */
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 22px 26px;margin-top:18px;
@@ -783,7 +785,8 @@ const CONFIG = {
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  const shootEvent = b => ({ d: b.date, s: b.start, e: b.end, t: `Shoot – ${b.client}${b.brand ? " (" + b.brand + ")" : ""}`, l: b.location, n: calDetails(b) });
+  const shootEvent = b => ({ d: b.date, s: b.start, e: b.end, t: `Shoot – ${b.client}${b.brand ? " (" + b.brand + ")" : ""}`, l: b.location,
+    n: [`Phone: ${b.phone}`, b.type ? `Shoot type: ${b.type}` : "", b.outfits ? `Outfits: ${b.outfits}` : ""].filter(Boolean).join("\n") });
   function eventLink(b) {
     const base = (CONFIG.pageUrl || location.href.split("#")[0]).split("#")[0];
     return base + "#event=" + b64e(shootEvent(b));
@@ -854,9 +857,11 @@ const CONFIG = {
           dt.textContent = r[0]; dd.textContent = r[1]; div.append(dt, dd); sum.appendChild(div);
         });
       $("#formView").hidden = true; $("#doneView").hidden = true; $("#eventView").hidden = false;
+      document.body.classList.add("event-mode");
       document.title = "Add shoot to calendar";
     } else if (!$("#eventView").hidden) {
       $("#eventView").hidden = true; $("#formView").hidden = false;
+      document.body.classList.remove("event-mode");
     }
   }
   $("#evAdd").addEventListener("click", () => state.ev && openIcs(state.ev, "shoot.ics"));
