@@ -132,6 +132,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
 .thumbs:empty{display:none}
 .thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--stone)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.pdf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;border:1px solid var(--line);color:var(--ox)}
+.thumb.pdf svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.thumb.pdf span{font-size:11.5px;line-height:1.2;color:var(--muted);text-align:center;overflow-wrap:anywhere;max-height:2.4em;overflow:hidden}
 .thumb button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(43,28,23,.78);color:#fff;font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .mood-link{margin-top:10px}
 .step-note{font-size:14.5px;color:var(--muted);margin-top:20px}
@@ -433,14 +436,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
         <label class="field"><span>Styling &amp; concept <i class="opt">(optional)</i></span>
           <textarea id="concept" rows="3" placeholder="Styling, colours, poses, shoot ideas…"></textarea></label>
         <div class="field"><span>Mood board <i class="opt">(optional)</i></span>
-          <input type="file" id="moodFiles" class="file-in" accept="image/*" multiple>
+          <input type="file" id="moodFiles" class="file-in" accept="image/*,application/pdf,.pdf" multiple>
           <label class="drop" for="moodFiles">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 15.5l-5-5L6 20"/></svg>
-            <b>Add mood board images</b>
-            <small id="moodCount">Up to 10 photos or screenshots</small>
+            <b>Add mood board images or PDFs</b>
+            <small id="moodCount">Up to 10 photos, screenshots or PDF files</small>
           </label>
           <div class="thumbs" id="thumbs"></div>
-          <input type="url" id="moodLink" class="mood-link" inputmode="url" placeholder="Or paste a Pinterest / Google Drive link">
+          <input type="url" id="moodLink" class="mood-link" inputmode="url" placeholder="Or paste a Pinterest or Drive link">
         </div>
       </section>
 
@@ -470,10 +473,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
       <svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/></svg>
       <span>Send on WhatsApp</span></a>
     <div id="moodStep" hidden>
-      <p class="step-note">Then send your mood board images to the same WhatsApp chat:</p>
+      <p class="step-note">Then send your mood board files to the same WhatsApp chat:</p>
       <button class="btn ghost" type="button" id="shareMood">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 15.5l-5-5L6 20"/></svg>
-        <span>Send mood board images</span></button>
+        <span>Send mood board files</span></button>
       <p class="fine" id="moodNote"></p>
     </div>
     <a class="btn ghost" id="mailBtn">
@@ -715,7 +718,7 @@ const CONFIG = {
       location: v("location"), maps: v("maps"), setting: checked("setting")[0] || "",
       client: v("clientName"), brand: v("brand"), phone: v("phone"), email: v("email"),
       type: v("shootType"), outfits: v("outfits"), usage: checked("usage"), concept: v("concept"),
-      moodCount: state.mood.length, moodLink: v("moodLink"),
+      moodCount: state.mood.length, moodDesc: moodDesc(), moodLink: v("moodLink"),
       signature: v("signature"), signedOn: longDate(TODAY)
     };
   }
@@ -732,7 +735,7 @@ const CONFIG = {
       ["👗", "Outfits", b.outfits],
       ["📸", "Photo usage", b.usage.join(", ")],
       ["✨", "Styling / concept", b.concept],
-      ["🖼️", "Mood board", [b.moodCount ? `${b.moodCount} image${b.moodCount > 1 ? "s" : ""} (sending in this chat)` : "", b.moodLink].filter(Boolean).join(" · ")],
+      ["🖼️", "Mood board", [b.moodCount ? `${b.moodDesc} (sending in this chat)` : "", b.moodLink].filter(Boolean).join(" · ")],
       ["✅", "Guidelines", `Read & agreed (incl. hourly overtime, no overtime after ${fmt12(CONFIG.workEnd)}, right to leave an unsafe set) – signed by ${b.signature} on ${b.signedOn}`]
     ].filter(r => r[2]);
   }
@@ -817,7 +820,7 @@ const CONFIG = {
     state.sent = b;
     $("#doneTitle").textContent = `Thank you, ${b.client.split(/\s+/)[0]}!`;
     $("#doneMsg").textContent = b.moodCount
-      ? "Your request is ready. Tap below to send it to me on WhatsApp, then send your mood board images to the same chat. I'll confirm my availability shortly."
+      ? "Your request is ready. Tap below to send it to me on WhatsApp, then send your mood board files to the same chat. I'll confirm my availability shortly."
       : "Your request is ready. Just tap below to send it to me on WhatsApp, and I'll confirm my availability shortly.";
     $("#moodStep").hidden = !b.moodCount;
     $("#moodNote").textContent = "";
@@ -861,28 +864,41 @@ const CONFIG = {
 
   /* ---------- mood board images ---------- */
   const MAX_MOOD = 10;
+  const isPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  const isImg = f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name);
+  function moodDesc() {
+    const pdfs = state.mood.filter(isPdf).length, imgs = state.mood.length - pdfs;
+    return [imgs ? `${imgs} image${imgs > 1 ? "s" : ""}` : "", pdfs ? `${pdfs} PDF${pdfs > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
+  }
   function renderThumbs() {
     const box = $("#thumbs");
     box.querySelectorAll("img").forEach(i => URL.revokeObjectURL(i.src));
     box.innerHTML = "";
     state.mood.forEach((f, i) => {
-      const d = document.createElement("div"), img = document.createElement("img"), x = document.createElement("button");
-      d.className = "thumb"; img.alt = ""; img.src = URL.createObjectURL(f);
-      x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove image");
+      const d = document.createElement("div"), x = document.createElement("button");
+      d.className = "thumb";
+      if (isPdf(f)) {
+        d.classList.add("pdf");
+        d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+        const nm = document.createElement("span"); nm.textContent = f.name; d.appendChild(nm);
+      } else {
+        const img = document.createElement("img"); img.alt = ""; img.src = URL.createObjectURL(f); d.appendChild(img);
+      }
+      x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + f.name);
       x.addEventListener("click", () => { state.mood.splice(i, 1); renderThumbs(); });
-      d.append(img, x); box.appendChild(d);
+      d.appendChild(x); box.appendChild(d);
     });
-    $("#moodCount").textContent = state.mood.length ? `${state.mood.length} of ${MAX_MOOD} images added · tap to add more` : "Up to 10 photos or screenshots";
+    $("#moodCount").textContent = state.mood.length ? `${state.mood.length} of ${MAX_MOOD} files added · tap to add more` : "Up to 10 photos, screenshots or PDF files";
   }
   $("#moodFiles").addEventListener("change", e => {
-    const add = [...e.target.files].filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
+    const add = [...e.target.files].filter(f => isImg(f) || isPdf(f));
     state.mood = state.mood.concat(add).slice(0, MAX_MOOD);
     e.target.value = "";
     renderThumbs();
   });
   $("#shareMood").addEventListener("click", async () => {
     const files = state.mood, note = $("#moodNote");
-    const fallback = "Your phone can't share images from this page. Please attach them directly in our WhatsApp chat.";
+    const fallback = "Your phone can't share files from this page. Please attach them directly in our WhatsApp chat.";
     if (navigator.canShare && navigator.share && navigator.canShare({ files })) {
       try { await navigator.share({ files }); note.textContent = "Mood board shared ✓"; }
       catch (err) { if (err.name !== "AbortError") note.textContent = fallback; }
