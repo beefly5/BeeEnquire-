@@ -120,6 +120,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
 .doc-foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13.5px}
 .doc-foot a{color:inherit}
 body.doc-mode .band{display:none}
+.amount{position:relative;margin-top:18px}
+.amount > span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.amount-box{position:relative}
+.amount input{font-family:var(--serif);font-size:30px;min-height:64px;padding:10px 14px 10px 52px}
+.amount i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:18px;color:var(--muted);pointer-events:none}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.totals:empty{display:none}
+.totals > .trow.total:first-child{border-top:0;margin-top:0;padding-top:2px}
+.amount small{display:block;margin-top:6px;font-size:13.5px;color:var(--muted)}
+.amount input:disabled{background:var(--stone);color:var(--ink)}
+.termline{margin-top:14px;font-size:14px;color:var(--muted)}
+.termline button,.linkrow button,.linkrow a{border:0;background:none;padding:6px 2px;font:inherit;font-size:14.5px;color:var(--ox);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkrow{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:10px}
+.toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:12px;border:1px dashed var(--faint);border-radius:14px;background:transparent;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.toggle:hover{border-color:var(--ox);color:var(--ox)}
+.toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .2s}
+.toggle[aria-expanded=true] svg{transform:rotate(180deg)}
 
 @media (max-width:380px){
   .card,.doc-body{padding-left:16px;padding-right:16px}
@@ -148,14 +166,36 @@ body.doc-mode .band{display:none}
 
 <header class="band plaster no-print">
   <svg class="mini"><use href="#arch"/></svg>
-  <h1>Quotation builder</h1>
-  <p>Fill this in, then send the quotation link to your client.</p>
+  <h1 id="bandTitle">Quotation</h1>
+  <p id="bandSub">Fill in the client details, add the amount and send.</p>
 </header>
 
 <div class="wrap">
 
   <!-- ================= BUILDER (for Abeeha) ================= -->
   <main id="builder">
+    <section class="card" id="quick">
+      <h2 id="quickTitle">New quotation</h2>
+      <p class="sub" id="quickSub"></p>
+      <dl class="sum" id="quickSum" style="margin-top:14px" hidden></dl>
+      <label class="amount" id="b-amount"><span>Agreed amount</span>
+        <div class="amount-box"><i data-cur>Rs</i><input type="number" id="qAmount" inputmode="numeric" min="0" placeholder="0"></div>
+        <small id="amountHint">The figure you agreed with the client.</small>
+        <em class="errmsg">Please enter the amount.</em></label>
+      <div class="totals" id="quickTotals"></div>
+      <p class="termline"><span id="termLine"></span> <button type="button" id="editTerms">Edit terms</button></p>
+      <a class="btn" id="sendBtn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/></svg>
+        <span id="sendLabel">Send quotation on WhatsApp</span></a>
+      <button type="button" class="btn ghost" id="calAdd" hidden>
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
+        <span>Add shoot to my calendar</span></button>
+      <div class="linkrow"><a id="previewBtn">Preview quotation</a><button type="button" id="copyBtn">Copy link</button></div>
+      <button type="button" class="toggle" id="advToggle" aria-expanded="false" aria-controls="advanced">
+        <span>Edit details, breakdown &amp; terms</span><svg viewBox="0 0 14 14"><path d="M2 5l5 5 5-5"/></svg></button>
+    </section>
+
+    <div id="advanced" hidden>
     <section class="card">
       <h2>Client &amp; shoot</h2>
       <label class="field" id="b-client"><span>Client name</span>
@@ -186,8 +226,8 @@ body.doc-mode .band{display:none}
     </section>
 
     <section class="card" id="b-items">
-      <h2>Charges</h2>
-      <p class="sub">Add each charge with its quantity and rate (<span data-cur>Rs</span>).</p>
+      <h2>Breakdown</h2>
+      <p class="sub">Optional: split the amount into separate charges (<span data-cur>Rs</span>). The total updates the amount above.</p>
       <div id="items"></div>
       <div class="chips quick">
         <button type="button" class="chip-btn" data-preset="day">+ Full day</button>
@@ -204,7 +244,7 @@ body.doc-mode .band{display:none}
       <div class="totals" id="liveTotals"></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="termsCard">
       <h2>Terms</h2>
       <p class="sub">These are remembered on this phone for your next quotation.</p>
       <div class="row2">
@@ -218,23 +258,11 @@ body.doc-mode .band{display:none}
         <textarea id="qPay" rows="3" placeholder="How the client should pay (bank, account title, etc.)"></textarea></label>
       <label class="field"><span>Notes <i class="opt">(optional)</i></span>
         <textarea id="qNotes" rows="2" placeholder="Anything else for this client"></textarea></label>
+      <label class="field"><span>Quotation number</span><input type="text" id="qNo"></label>
       <div class="preview-terms"><b>Included on every quotation</b><ul class="terms" id="termsPreview"></ul></div>
     </section>
+    </div>
 
-    <section class="card">
-      <h2>Send quotation</h2>
-      <label class="field"><span>Quotation number</span><input type="text" id="qNo"></label>
-      <button type="button" class="btn" id="createBtn">Create quotation</button>
-      <div id="result" hidden>
-        <p class="fine" style="margin-top:16px">Your quotation link is ready:</p>
-        <div class="linkbox" id="linkBox"></div>
-        <a class="btn" id="sendBtn" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/></svg>
-          <span>Send to client on WhatsApp</span></a>
-        <button type="button" class="btn ghost" id="copyBtn">Copy link</button>
-        <a class="btn ghost" id="previewBtn">Preview quotation</a>
-      </div>
-    </section>
   </main>
 
   <!-- ================= QUOTATION (what the client sees) ================= -->
@@ -411,6 +439,38 @@ const CONFIG = {
   }
   $("#printBtn").addEventListener("click", () => window.print());
 
+  /* ================= CALENDAR (iPhone .ics) ================= */
+  function tzParts(date) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(date).forEach(x => (p[x.type] = x.value));
+    return p;
+  }
+  function utcStamp(key, t) {
+    const { y, m, d } = parseKey(key), [hh, mm] = t.split(":").map(Number);
+    const guess = Date.UTC(y, m - 1, d, hh, mm);
+    let off;
+    try { const p = tzParts(new Date(guess)); off = (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - guess) / 60000; }
+    catch (e) { off = -new Date(guess).getTimezoneOffset(); }
+    return new Date(guess - off * 60000).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  }
+  const icsEsc = x => String(x).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  const fold = line => { const ch = Array.from(line), out = []; while (ch.length > 60) out.push(ch.splice(0, 60).join("")); out.push(ch.join("")); return out.join("\r\n "); };
+  function openIcs(q) {
+    const notes = [`Client: ${q.c}${q.p ? " · " + q.p : ""}`, q.o ? `Outfits: ${q.o}${q.ot ? " – " + q.ot : ""}` : "", q.cb ? `Combos: ${q.cb}` : "", q.v ? `Videos: ${q.v}` : "", q.no ? `Quotation: ${q.no}` : ""].filter(Boolean).join("\n");
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Shoot Booking//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+      `UID:${q.d.replace(/-/g, "")}${q.s.replace(":", "")}-${Math.random().toString(36).slice(2)}@shoot-booking`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
+      `DTSTART:${utcStamp(q.d, q.s)}`, `DTEND:${utcStamp(q.d, q.e)}`,
+      `SUMMARY:${icsEsc(`Shoot – ${q.b || q.c}${q.k ? " (" + q.k + ")" : ""}`)}`, `LOCATION:${icsEsc(q.l || "")}`, `DESCRIPTION:${icsEsc(notes)}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Shoot reminder", "TRIGGER:-PT2H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].map(fold).join("\r\n");
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) { location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })); a.download = "shoot.ics";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
   /* ================= BUILDER ================= */
   const PRESETS = {
     day: ["Shoot fee – full day", () => 1],
@@ -424,6 +484,8 @@ const CONFIG = {
   };
   const intOr = (v, d) => { const n = parseInt(v, 10); return n > 0 ? n : d; };
   function hours() { const s = $("#qStart").value, e = $("#qEnd").value; if (!isTime(s) || !isTime(e)) return 0; const h = (toMin(e) - toMin(s)) / 60; return h > 0 ? h : 0; }
+  const rowsEl = () => [...document.querySelectorAll("#items .irow")];
+  const feeLabel = () => { const k = document.querySelector('input[name="qkind"]:checked'); return "Modelling fee" + (k ? ` – ${k.value.toLowerCase()} shoot` : ""); };
 
   function addItem(desc, qty, rate, focus) {
     const row = document.createElement("div"); row.className = "irow";
@@ -437,7 +499,11 @@ const CONFIG = {
     row.querySelector(".i-desc").value = desc || "";
     row.querySelector(".i-qty").value = qty == null ? 1 : qty;
     row.querySelector(".i-rate").value = rate || "";
-    row.querySelector(".i-del").addEventListener("click", () => { row.remove(); if (!$("#items").children.length) addItem("", 1, ""); live(); });
+    row.querySelector(".i-del").addEventListener("click", () => {
+      row.remove();
+      if (!rowsEl().length) addItem(feeLabel(), 1, "");
+      live();
+    });
     $("#items").appendChild(row);
     if (focus) (desc ? row.querySelector(".i-rate") : row.querySelector(".i-desc")).focus();
     live();
@@ -445,9 +511,17 @@ const CONFIG = {
   document.querySelectorAll("[data-preset]").forEach(btn => btn.addEventListener("click", () => {
     const [desc, qty] = PRESETS[btn.dataset.preset]; addItem(desc, qty(), "", true);
   }));
-  const readItems = () => [...document.querySelectorAll("#items .irow")].map(r => [
-    r.querySelector(".i-desc").value.trim(), num(r.querySelector(".i-qty").value), num(r.querySelector(".i-rate").value)
-  ]);
+  const readItems = () => rowsEl().map(r => [r.querySelector(".i-desc").value.trim(), num(r.querySelector(".i-qty").value), num(r.querySelector(".i-rate").value)]);
+
+  // The big "Agreed amount" field drives the single fee line. With a breakdown of 2+ lines it shows their total.
+  $("#qAmount").addEventListener("input", () => {
+    const rows = rowsEl();
+    if (rows.length === 1) {
+      rows[0].querySelector(".i-rate").value = $("#qAmount").value;
+      rows[0].querySelector(".i-qty").value = 1;
+    }
+    $("#b-amount").classList.remove("bad");
+  });
 
   function draft() {
     const kind = document.querySelector('input[name="qkind"]:checked');
@@ -457,54 +531,92 @@ const CONFIG = {
       c: v("qClient"), b: v("qBrand"), p: v("qPhone"), k: kind ? kind.value : "",
       d: v("qDate"), s: v("qStart"), e: v("qEnd"), l: v("qLoc"),
       o: v("qOutfits"), ot: v("qOutfitType"), cb: v("qCombos"), v: v("qVideos"),
-      it: readItems().filter(r => r[0] || r[2] > 0),
+      it: readItems().filter(r => r[0] || r[2] > 0).map(r => [r[0] || feeLabel(), r[1], r[2]]),
       dc: num(v("qDisc")) || 0, orh: num(v("qOrh")) || 0, adv: num($("#qAdv").value), pay: v("qPay"), nt: v("qNotes")
     };
   }
+  function compact(q) {
+    const out = {};
+    Object.keys(q).forEach(k => { const val = q[k]; if (val === "" || val === 0 || val == null || (Array.isArray(val) && !val.length)) return; out[k] = val; });
+    return out;
+  }
+  const quoteLink = q => CONFIG.quoteUrl.split("#")[0] + "#q=" + b64e(compact(q));
+
+  function summaryRows(q) {
+    return [
+      ["Type", q.k],
+      ["Date", isKey(q.d) ? longDate(q.d) : ""],
+      ["Time", isTime(q.s) && isTime(q.e) ? `${fmt12(q.s)} – ${fmt12(q.e)}` : ""],
+      ["Location", q.l],
+      ["Outfits", [q.o, q.ot].filter(Boolean).join(" – ")],
+      ["Combos", q.cb], ["Videos", q.v], ["WhatsApp", q.p]
+    ].filter(r => r[1]);
+  }
+
+  let current = null;
   function live() {
-    document.querySelectorAll("#items .irow").forEach(r => {
-      r.querySelector(".i-amt").textContent = money(num(r.querySelector(".i-qty").value) * num(r.querySelector(".i-rate").value));
-    });
-    const q = draft();
-    totalsRows($("#liveTotals"), calc(q), q);
+    rowsEl().forEach(r => { r.querySelector(".i-amt").textContent = money(num(r.querySelector(".i-qty").value) * num(r.querySelector(".i-rate").value)); });
+    const multi = rowsEl().length > 1, q = draft(), t = calc(q);
+    const amt = $("#qAmount");
+    amt.disabled = multi;
+    if (multi) amt.value = t.sub ? Math.round(t.sub) : "";
+    else if (document.activeElement !== amt) { const r = rowsEl()[0]; amt.value = r ? r.querySelector(".i-rate").value : ""; }
+    $("#amountHint").textContent = multi ? "Total of your breakdown below." : "The figure you agreed with the client.";
+
+    totalsRows($("#liveTotals"), t, q);
+    const qt = $("#quickTotals"); qt.innerHTML = "";
+    if (t.total > 0 && (t.disc > 0 || num(q.adv) > 0)) totalsRows(qt, t, q);
     fillList($("#termsPreview"), termsFor(q, null));
-    $("#result").hidden = true;
+    $("#termLine").textContent = [num(q.adv) > 0 ? `${num(q.adv)}% advance` : "No advance", num(q.orh) > 0 ? `overtime ${money(q.orh)}/hr` : "overtime hourly", `valid ${num($("#qValid").value)} days`].join(" · ");
+
+    // header + summary
+    const who = [q.c, q.b].filter(Boolean).join(" · ");
+    $("#quickTitle").textContent = who ? who : "New quotation";
+    $("#quickSub").textContent = who ? "Add the agreed amount, then send the quotation." : "Fill in the client details below, then add the amount.";
+    const dl = $("#quickSum"), rows = summaryRows(q); dl.innerHTML = "";
+    rows.forEach(r => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = r[0]; dd.textContent = r[1]; d.append(dt, dd); dl.appendChild(d); });
+    dl.hidden = !rows.length;
+    $("#calAdd").hidden = !(isKey(q.d) && isTime(q.s) && isTime(q.e));
+
+    // links
+    if (!q.no) q.no = $("#qNo").value = newNo();
+    const link = quoteLink(q);
+    const msg = `Hi${q.c ? " " + firstName(q.c) : ""}! ♡ Thank you for confirming. Here's my quotation for the ${q.b ? q.b + " " : ""}shoot${isKey(q.d) ? " on " + longDate(q.d) : ""} (total ${money(t.total)}):\n\n${link}\n\nPlease have a look and let me know if you have any questions.`;
+    const to = waDigits(q.p);
+    $("#sendBtn").href = to ? `https://wa.me/${to}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    $("#sendLabel").textContent = q.c ? `Send quotation to ${firstName(q.c)}` : "Send quotation on WhatsApp";
+    $("#previewBtn").href = "#q=" + link.split("#q=")[1];
+    $("#copyBtn").textContent = "Copy link";
+    current = { q, t, link };
   }
   $("#builder").addEventListener("input", live);
   $("#builder").addEventListener("change", live);
 
-  function compact(q) {
-    const out = {};
-    Object.keys(q).forEach(k => { const val = q[k]; if (val === "" || val === 0 || val == null || (Array.isArray(val) && !val.length)) return; out[k] = val; });
-    if (q.adv === 0) delete out.adv;
-    return out;
-  }
-
-  $("#createBtn").addEventListener("click", () => {
-    const q = draft();
-    const okClient = q.c.length > 1, okItems = q.it.some(r => r[2] > 0);
+  function check() {
+    const q = current.q, okClient = q.c.length > 1, okAmt = current.t.total > 0;
     $("#b-client").classList.toggle("bad", !okClient);
-    $("#b-items").classList.toggle("bad", !okItems);
-    if (!okClient || !okItems) { (okClient ? $("#b-items") : $("#b-client")).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    if (!q.no) { q.no = newNo(); $("#qNo").value = q.no; }
-    store.set("quoteTerms", { orh: $("#qOrh").value, adv: $("#qAdv").value, valid: $("#qValid").value, pay: $("#qPay").value });
-
-    const link = CONFIG.quoteUrl.split("#")[0] + "#q=" + b64e(compact(q));
-    const t = calc(q);
-    $("#linkBox").textContent = link;
-    const msg = `Hi${q.c ? " " + firstName(q.c) : ""}! ♡ Thank you for sharing the details. Here's my quotation for the ${q.b ? q.b + " " : ""}shoot${isKey(q.d) ? " on " + longDate(q.d) : ""} (total ${money(t.total)}):\n\n${link}\n\nPlease have a look and let me know if you have any questions.`;
-    const to = waDigits(q.p);
-    $("#sendBtn").href = to ? `https://wa.me/${to}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    $("#previewBtn").href = "#q=" + link.split("#q=")[1];
-    $("#copyBtn").textContent = "Copy link";
-    $("#result").hidden = false;
-    $("#result").scrollIntoView({ behavior: "smooth", block: "center" });
-  });
+    $("#b-amount").classList.toggle("bad", !okAmt);
+    if (!okClient) { openAdvanced(true); $("#b-client").scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+    if (!okAmt) { $("#qAmount").focus(); return false; }
+    return true;
+  }
+  const saveTerms = () => store.set("quoteTerms", { orh: $("#qOrh").value, adv: $("#qAdv").value, valid: $("#qValid").value, pay: $("#qPay").value });
+  $("#sendBtn").addEventListener("click", e => { live(); if (!check()) { e.preventDefault(); return; } saveTerms(); });
+  $("#previewBtn").addEventListener("click", e => { live(); if (!check()) e.preventDefault(); else saveTerms(); });
   $("#copyBtn").addEventListener("click", async () => {
-    const text = $("#linkBox").textContent;
-    try { await navigator.clipboard.writeText(text); $("#copyBtn").textContent = "Copied ✓"; }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($("#linkBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#copyBtn").textContent = "Link selected – tap Copy"; }
+    live(); if (!check()) return; saveTerms();
+    try { await navigator.clipboard.writeText(current.link); $("#copyBtn").textContent = "Copied ✓"; }
+    catch (e) { window.prompt ? window.prompt("Copy this link:", current.link) : null; }
   });
+  $("#calAdd").addEventListener("click", () => { live(); const q = current.q; if (isKey(q.d) && isTime(q.s) && isTime(q.e)) openIcs(q); });
+
+  function openAdvanced(open, focusTerms) {
+    $("#advanced").hidden = !open;
+    $("#advToggle").setAttribute("aria-expanded", String(open));
+    if (open && focusTerms) $("#termsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("#advToggle").addEventListener("click", () => openAdvanced($("#advanced").hidden));
+  $("#editTerms").addEventListener("click", () => openAdvanced(true, true));
 
   function newNo() { return "Q-" + TODAY.slice(2).replace(/-/g, "") + "-" + pad(Math.floor(Math.random() * 100)); }
 
@@ -516,6 +628,10 @@ const CONFIG = {
     if (isTime(ev.e)) set("qEnd", ev.e);
     set("qLoc", ev.l); set("qOutfits", ev.o); set("qOutfitType", ev.ot); set("qCombos", ev.cb); set("qVideos", ev.v);
     if (ev.k) document.querySelectorAll('input[name="qkind"]').forEach(r => (r.checked = r.value === ev.k));
+    const first = rowsEl()[0];
+    if (first && rowsEl().length === 1 && !num(first.querySelector(".i-rate").value)) first.querySelector(".i-desc").value = feeLabel();
+    $("#bandTitle").textContent = "New request";
+    $("#bandSub").textContent = "Type the agreed amount and send the quotation.";
   }
 
   function initBuilder() {
@@ -527,24 +643,25 @@ const CONFIG = {
       if (saved.pay) $("#qPay").value = saved.pay;
     }
     $("#qNo").value = newNo();
-    if (!$("#items").children.length) addItem("Shoot fee", 1, "");
-    live();
+    if (!rowsEl().length) addItem(feeLabel(), 1, "");
   }
 
   /* ================= ROUTING ================= */
+  let prefilled = false;
   function route() {
     const h = location.hash;
     let m = h.match(/^#q=([\w-]+)$/);
     if (m) { try { const q = b64d(m[1]); if (q && Array.isArray(q.it)) { showDoc(q); return; } } catch (e) {} }
     document.body.classList.remove("doc-mode");
     $("#docView").hidden = true; $("#builder").hidden = false;
-    document.title = "Quotation builder – " + CONFIG.modelName;
+    document.title = "Quotation – " + CONFIG.modelName;
     m = h.match(/^#new=([\w-]+)$/);
     if (m) {
-      try { prefill(b64d(m[1])); } catch (e) {}
+      try { prefill(b64d(m[1])); prefilled = true; } catch (e) {}
       history.replaceState(null, "", location.pathname + location.search);
-      live();
     }
+    openAdvanced(!prefilled && !$("#qClient").value);
+    live();
   }
   window.addEventListener("hashchange", route);
   initBuilder();

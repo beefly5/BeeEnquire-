@@ -821,6 +821,13 @@ const CONFIG = {
     const base = (CONFIG.pageUrl || location.href.split("#")[0]).split("#")[0];
     return base + "#event=" + b64e(shootEvent(b));
   }
+  // One link for her: opens the request with everything filled in — type the agreed amount, send the quotation, add to calendar.
+  function requestLink(b) {
+    const base = (CONFIG.pageUrl || location.href.split("#")[0]).split("#")[0].replace(/index\.html$/, "").replace(/[^/]*\.html$/, "");
+    const r = { d: b.date, s: b.start, e: b.end, l: b.location, c: b.client, p: b.phone, b: b.brand, k: b.kind, o: b.outfits, ot: b.outfitType, cb: b.combos, v: b.videos };
+    Object.keys(r).forEach(k => { if (!r[k]) delete r[k]; });
+    return base + "quote.html#new=" + b64e(r);
+  }
   function message(b, withCalLink) {
     const line = r => `${r[0]} ${r[1]}: ${r[2]}`, a = agreeRow(b);
     const out = [`Hi ${CONFIG.modelName}! ♡ I'd like to book a shoot.`, "", "*Shoot Asks*"];
@@ -828,7 +835,7 @@ const CONFIG = {
     out.push("", "*Contact*");
     contactRows(b).forEach(r => out.push(line(r)));
     out.push("", line(a));
-    if (withCalLink) out.push("", "➕ Tap to add this shoot to your calendar:", eventLink(b));
+    if (withCalLink) out.push("", "📋 Open this request to send your quotation or add it to your calendar:", requestLink(b));
     return out.join("\n");
   }
 
