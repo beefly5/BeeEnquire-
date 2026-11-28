@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoot Booking</title>
+<meta name="description" content="Book a shoot — pick a date, time and location.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE    warm, editorial, couture: a model's studio, not a software form
+IDEA     a fashion studio set: painted plaster backdrop, fluted columns, an arched niche, velvet drape
+PICTURE  arched niche between two fluted columns with her name inside; velvet curtain at the close
+COLOUR   sand plaster (dominant), espresso ink (support), oxblood velvet (accent)
+TYPE     Bodoni Moda italic display + Jost text; LAYOUT one calm column, full-bleed set and curtain
+*/
+:root{
+  color-scheme:light;
+  --plaster:#E7D7C3; --peach:#DDAA90; --peach-2:#CF977C;
+  --paper:#FCF8F2; --stone:#F3EADF; --ink:#2B1C17; --muted:#77625A; --faint:#B3A092;
+  --line:#E6D8C8; --ox:#7A1F2B; --ox-dk:#5A1520; --ox-soft:#F1DEDA; --tan:#B98E5E; --err:#A8262F;
+  --serif:'Bodoni Moda','Bodoni 72',Didot,Georgia,serif;
+  --sans:'Jost',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .17 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;
+  background:var(--grain),
+    radial-gradient(60% 30% at 12% 28%,rgba(255,247,236,.6),transparent 70%),
+    radial-gradient(55% 30% at 92% 55%,rgba(190,156,122,.32),transparent 70%),
+    radial-gradient(70% 30% at 25% 88%,rgba(255,247,236,.5),transparent 70%),
+    var(--plaster);
+}
+.wrap{max-width:580px;margin:0 auto;padding:4px 16px 0}
+
+/* ---------- hero: the studio set ---------- */
+.hero{text-align:center;padding:18px 16px 40px;overflow:hidden;
+  background:var(--grain),
+    radial-gradient(55% 40% at 28% 18%,rgba(255,236,222,.65),transparent 70%),
+    radial-gradient(50% 45% at 86% 78%,rgba(168,100,74,.26),transparent 70%),
+    linear-gradient(180deg,var(--peach) 0%,#D8A189 80%,var(--peach-2) 100%)}
+.set{position:relative;width:min(100%,440px);margin:0 auto;aspect-ratio:400/440;container-type:inline-size}
+.set svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.set-name{position:absolute;left:28%;right:28%;top:33%}
+.name{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(32px,10.4cqw,46px);line-height:1.04;letter-spacing:-.01em;color:var(--ink)}
+.name span{display:block}
+.welcome{max-width:440px;margin:22px auto 0;color:#4A322A;font-size:16.5px;text-wrap:pretty}
+.ig{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;margin-top:20px;padding:10px 20px;min-height:46px;
+  border:1px solid rgba(43,28,23,.18);border-radius:999px;background:rgba(252,248,242,.72);color:var(--muted);text-decoration:none;font-size:14.5px;transition:background .2s,border-color .2s}
+.ig b{color:var(--ink);font-weight:500}
+.ig:hover{background:var(--paper);border-color:var(--ox)}
+
+/* ---------- cards ---------- */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 22px 26px;margin-top:18px;
+  box-shadow:0 22px 44px -32px rgba(80,40,25,.55)}
+.card.arch{margin-top:-14px;position:relative;border-radius:50% 50% 18px 18px / 150px 150px 18px 18px;padding-top:62px;text-align:center}
+.card h2{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.1;letter-spacing:-.005em;text-wrap:balance}
+.sub{color:var(--muted);font-weight:300;font-size:15.5px;margin-top:8px}
+
+/* ---------- guidelines ---------- */
+.guides{list-style:none;margin-top:22px;text-align:left}
+.guides li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;padding:15px 0;border-top:1px solid var(--line)}
+.gi{width:38px;height:40px;border-radius:19px 19px 5px 5px;background:var(--stone);border:1px solid var(--line);display:grid;place-items:center;color:var(--ox)}
+.gi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.guides b{display:block;font-weight:500;font-size:16px;line-height:1.35;margin-bottom:2px}
+.guides p{color:var(--muted);font-weight:300;font-size:15px;line-height:1.5}
+.thanks{margin-top:6px;padding-top:16px;border-top:1px solid var(--line);font-family:var(--serif);font-style:italic;font-size:21px;color:var(--ox)}
+
+/* ---------- calendar ---------- */
+.cal{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:12px 10px;background:#FFFDF9}
+.cal-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px}
+.cal-title{font-family:var(--serif);font-size:22px;font-weight:500}
+.cal-nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.cal-nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.cal-dow span{font-size:12px;color:var(--faint);padding:2px 0 6px}
+.day{position:relative;aspect-ratio:1;width:100%;max-width:52px;margin:0 auto;border:0;background:transparent;border-radius:50%;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
+.day:hover:not(:disabled){background:var(--ox-soft)}
+.day:focus-visible{outline:2px solid var(--ox);outline-offset:1px}
+.day.today{box-shadow:inset 0 0 0 1px var(--faint)}
+.day.limited::after{content:"";position:absolute;left:50%;bottom:14%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--tan)}
+.day:disabled{color:#D2C4B8;cursor:default}
+.day.booked{text-decoration:line-through;text-decoration-color:rgba(122,31,43,.5)}
+.day.selected{background:var(--ox);color:#FFF8F3}
+.day.selected::after{background:#FFF8F3}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.cal-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.lg-sel{background:var(--ox)} .lg-lim{background:var(--tan)} .lg-bk{background:#D2C4B8}
+.cal-status{font-size:13px;color:var(--muted);text-align:center;margin-top:6px;min-height:1em}
+.picked{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--stone);color:var(--muted);font-size:15px;display:flex;gap:10px;align-items:center}
+.picked svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ox);stroke-width:1.6;stroke-linecap:round}
+.picked.on{color:var(--ink);font-weight:500}
+
+/* ---------- fields ---------- */
+.field{display:block;margin-top:18px;position:relative}
+.field > span{display:block;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:7px}
+.opt{font-style:normal;font-weight:400;color:var(--faint)}
+input[type=text],input[type=tel],input[type=email],input[type=url],select,textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:#FFFDF9;border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;min-height:48px;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:56px;line-height:1.45}
+select{padding-right:36px;background-repeat:no-repeat;background-position:right 14px center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2377625A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+select:disabled{background-color:var(--stone);color:var(--faint)}
+::placeholder{color:#B9AA9E}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-shadow:0 0 0 3px var(--ox-soft)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hint{font-size:14.5px;color:var(--muted);margin-top:12px;min-height:1.2em}
+.hint b{color:var(--ink);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 15px;border:1px solid var(--line);border-radius:999px;font-size:14.5px;background:#FFFDF9;cursor:pointer;transition:all .15s;user-select:none}
+.chip input:checked + span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip input:focus-visible + span{outline:2px solid var(--ox);outline-offset:2px}
+
+/* ---------- acknowledgement ---------- */
+.ack{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--stone);cursor:pointer;font-size:15.5px;line-height:1.5}
+.ack input{-webkit-appearance:none;appearance:none;flex:0 0 22px;width:22px;height:22px;border:1.5px solid var(--ox);border-radius:6px;background:#fff;display:grid;place-items:center;margin-top:1px;cursor:pointer}
+.ack input:checked{background:var(--ox)}
+.ack input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.ack input:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
+.sig input{border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;font-family:var(--serif);font-style:italic;font-size:28px;padding:4px 2px 6px;min-height:0}
+.sig input:focus{box-shadow:none;border-color:var(--ox)}
+.sigmeta{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--muted);margin-top:8px}
+
+/* ---------- errors ---------- */
+.errmsg{display:none;font-style:normal;color:var(--err);font-size:13.5px;margin-top:6px}
+.bad > .errmsg,.bad .errmsg{display:block}
+.bad input:not([type=checkbox]),.bad select,.bad textarea{border-color:var(--err)}
+.bad .ack,.bad .cal{border-color:var(--err)}
+
+/* ---------- buttons ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:22px;padding:14px 20px;border-radius:999px;border:1px solid var(--ox);background:var(--ox);color:#FFF8F3;font:inherit;font-size:16px;font-weight:500;letter-spacing:.02em;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s}
+.btn:hover{background:var(--ox-dk);border-color:var(--ox-dk)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(43,28,23,.3);margin-top:10px}
+.btn.ghost:hover{background:var(--stone);border-color:var(--ink)}
+.fine{font-size:13.5px;color:var(--muted);text-align:center;margin-top:12px;font-weight:300}
+.linkbtn{display:block;margin:16px auto 0;padding:8px;border:0;background:none;font:inherit;font-size:14.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* ---------- confirmation ---------- */
+.done{text-align:center}
+.tick{width:60px;height:66px;border-radius:30px 30px 8px 8px;margin:2px auto 16px;background:var(--stone);border:1px solid var(--line);display:grid;place-items:center;color:var(--ox)}
+.tick svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.done .sub{max-width:420px;margin:10px auto 0}
+.sum{text-align:left;margin:22px 0 4px;border-top:1px solid var(--line)}
+.sum div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum dt{color:var(--muted);font-size:13.5px;padding-top:1px}
+.sum dd{overflow-wrap:anywhere;white-space:pre-line}
+
+/* ---------- closing: velvet curtain ---------- */
+.curtain{margin-top:52px;padding:58px 20px 50px;text-align:center;color:#F7E6DF;
+  background:
+    linear-gradient(180deg,rgba(24,4,9,.6) 0,rgba(24,4,9,0) 24%,rgba(24,4,9,0) 68%,rgba(24,4,9,.5) 100%),
+    repeating-linear-gradient(90deg,#4C101A 0,#6C1B27 10px,#8B2A38 19px,#731E2B 28px,#4C101A 38px);
+  box-shadow:inset 0 12px 20px -10px rgba(0,0,0,.5)}
+.curtain q{display:block;max-width:420px;margin:0 auto 18px;font-family:var(--serif);font-style:italic;font-size:clamp(25px,7vw,31px);line-height:1.25;color:#FFF3EC;quotes:none;text-wrap:balance;text-shadow:0 1px 14px rgba(30,4,10,.7)}
+.curtain .who{display:block;font-family:var(--serif);font-size:19px;text-shadow:0 1px 10px rgba(30,4,10,.7)}
+.foot-ig{display:inline-block;margin-top:4px;padding:6px;color:#F3C9C0;text-decoration:none;font-size:15px;text-shadow:0 1px 10px rgba(30,4,10,.7)}
+.foot-ig b{font-weight:500}
+.foot-ig:hover{text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:380px){
+  .card{padding:24px 16px 22px;border-radius:16px}
+  .card.arch{padding-top:58px;border-radius:50% 50% 16px 16px / 130px 130px 16px 16px}
+  .sum div{grid-template-columns:92px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .set .beam{animation:beam 9s ease-in-out infinite alternate}
+  @keyframes beam{from{opacity:.55}to{opacity:1}}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="set">
+    <svg viewBox="0 0 400 440" aria-hidden="true">
+      <defs>
+        <linearGradient id="stone" x1="0" x2="1">
+          <stop offset="0" stop-color="#FFF9F1"/><stop offset=".4" stop-color="#F3E8DB"/><stop offset=".85" stop-color="#D8C4AF"/><stop offset="1" stop-color="#C6AE96"/>
+        </linearGradient>
+        <linearGradient id="niche" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#C08369"/><stop offset=".45" stop-color="#D49F86"/><stop offset="1" stop-color="#E0B199"/>
+        </linearGradient>
+        <linearGradient id="nicheSide" x1="0" x2="1">
+          <stop offset="0" stop-color="#5A2414" stop-opacity=".3"/><stop offset=".28" stop-color="#5A2414" stop-opacity="0"/>
+          <stop offset=".85" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/>
+        </linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#E6BCA5"/><stop offset=".55" stop-color="#DDAE96" stop-opacity=".7"/><stop offset="1" stop-color="#D29C82" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="colShadow" x1="0" x2="1">
+          <stop offset="0" stop-color="#5A2414" stop-opacity=".22"/><stop offset="1" stop-color="#5A2414" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFF6EC" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6EC" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="vase" x1="0" x2="1">
+          <stop offset="0" stop-color="#4A2A22"/><stop offset=".35" stop-color="#6B3E33"/><stop offset="1" stop-color="#2E1A15"/>
+        </linearGradient>
+        <filter id="soft" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter>
+        <g id="col">
+          <rect x="-34" y="0" width="68" height="10" rx="1.5" fill="url(#stone)"/>
+          <path d="M-30 10H30Q27 21 22 24H-22Q-27 21-30 10Z" fill="url(#stone)"/>
+          <rect x="-24" y="24" width="48" height="5" fill="url(#stone)"/>
+          <rect x="-22" y="29" width="44" height="250" fill="url(#stone)"/>
+          <g stroke="#7A5A46" stroke-opacity=".3" stroke-width="1.5">
+            <path d="M-15 33V275M-7.5 33V275M0 33V275M7.5 33V275M15 33V275"/>
+          </g>
+          <g stroke="#fff" stroke-opacity=".55" stroke-width=".8">
+            <path d="M-13.3 33V275M-5.8 33V275M1.7 33V275"/>
+          </g>
+          <rect x="-26" y="279" width="52" height="7" rx="3.5" fill="url(#stone)"/>
+          <rect x="-32" y="286" width="64" height="11" fill="url(#stone)"/>
+        </g>
+      </defs>
+
+      <!-- soft window light -->
+      <polygon class="beam" points="-60,-80 120,-80 360,440 170,440" fill="url(#beam)"/>
+
+      <!-- floor -->
+      <rect x="-1200" y="393" width="2800" height="62" fill="url(#floor)"/>
+      <line x1="-1200" y1="393" x2="1600" y2="393" stroke="#7A4030" stroke-opacity=".2"/>
+
+      <!-- arch: molding, keystone, niche -->
+      <path d="M96 393V178A104 104 0 0 1 304 178V393" fill="none" stroke="url(#stone)" stroke-width="13"/>
+      <path d="M103 393V178A97 97 0 0 1 297 178V393" fill="none" stroke="#8A4C38" stroke-opacity=".18" stroke-width="1.2"/>
+      <rect x="193" y="64" width="14" height="19" rx="1.5" fill="url(#stone)"/>
+      <path d="M108 393V178A92 92 0 0 1 292 178V393Z" fill="url(#niche)"/>
+      <path d="M108 393V178A92 92 0 0 1 292 178V393Z" fill="url(#nicheSide)"/>
+      <ellipse cx="200" cy="393" rx="92" ry="5" fill="#6A2E1E" opacity=".16" filter="url(#soft)"/>
+
+      <!-- vase with dried stems and roses -->
+      <g transform="translate(258 0)">
+        <g fill="none" stroke="#5C3A2C" stroke-width="1.3" stroke-linecap="round">
+          <path d="M0 352C-4 330-14 312-26 292"/>
+          <path d="M1 352C3 328 6 306 4 280"/>
+          <path d="M2 352C9 334 18 318 26 304"/>
+        </g>
+        <g fill="#8C6A4E" opacity=".75">
+          <ellipse cx="-12" cy="318" rx="5" ry="2" transform="rotate(-50 -12 318)"/>
+          <ellipse cx="-19" cy="304" rx="5" ry="2" transform="rotate(40 -19 304)"/>
+          <ellipse cx="7" cy="312" rx="5" ry="2" transform="rotate(-20 7 312)"/>
+          <ellipse cx="14" cy="326" rx="5" ry="2" transform="rotate(30 14 326)"/>
+        </g>
+        <g>
+          <circle cx="-26" cy="291" r="6.5" fill="#8E2C39"/><circle cx="-26" cy="291" r="3.4" fill="#6E1C28"/>
+          <circle cx="4" cy="279" r="7.5" fill="#9E3A46"/><circle cx="4" cy="279" r="4" fill="#7A1F2B"/>
+          <circle cx="26" cy="303" r="6" fill="#B4626A"/><circle cx="26" cy="303" r="3" fill="#8E2C39"/>
+        </g>
+        <path d="M-7 350H9Q10 356 7 359Q17 368 15 381Q13 391 6 393H-4Q-11 391-13 381Q-15 368-5 359Q-8 356-7 350Z" fill="url(#vase)"/>
+        <path d="M-9 366Q-11 375-8 384" stroke="#fff" stroke-opacity=".22" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="1" cy="394" rx="17" ry="3" fill="#4A1E12" opacity=".3" filter="url(#soft)"/>
+      </g>
+
+      <!-- column shadows on the wall, then columns -->
+      <rect x="77" y="125" width="22" height="268" fill="url(#colShadow)"/>
+      <rect x="367" y="125" width="22" height="268" fill="url(#colShadow)"/>
+      <ellipse cx="62" cy="395" rx="44" ry="5" fill="#5A2414" opacity=".28" filter="url(#soft)"/>
+      <ellipse cx="352" cy="395" rx="44" ry="5" fill="#5A2414" opacity=".28" filter="url(#soft)"/>
+      <use href="#col" x="55" y="96"/>
+      <use href="#col" x="345" y="96"/>
+    </svg>
+    <div class="set-name"><h1 class="name" data-name><span>Abeeha</span><span>Jaffery</span></h1></div>
+  </div>
+  <p class="welcome">Hi, thank you so much for reaching out! I'd love to be part of your shoot. Please take a quick look at my guidelines, then pick a date and share the details below. I'll confirm my availability shortly.</p>
+  <a class="ig" data-ig target="_blank" rel="noopener" hidden><span>See my work on Instagram</span><b data-ig-handle></b></a>
+</header>
+
+<div class="wrap">
+  <main id="formView">
+
+    <!-- Guidelines -->
+    <section class="card arch">
+      <h2>A Few Shoot Guidelines&nbsp;♡</h2>
+      <p class="sub">A few things to make our shoot a smooth and lovely experience for everyone!</p>
+      <ul class="guides">
+        <li>
+          <span class="gi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <div><b>Working hours</b><p>I shoot between <span data-hours>7:00 AM – 8:00 PM</span>. There is no overtime after <span data-end>8:00 PM</span>, with zero tolerance.</p></div>
+        </li>
+        <li>
+          <span class="gi"><svg viewBox="0 0 24 24"><path d="M7 4h10M7 20h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8"/></svg></span>
+          <div><b>Overtime</b><p>If the shoot runs past the booked time, overtime is charged on an hourly basis.</p></div>
+        </li>
+        <li>
+          <span class="gi"><svg viewBox="0 0 24 24"><path d="M12 7.6a1.8 1.8 0 1 1 1.8 1.8c-.9.3-1.8.9-1.8 1.9V12"/><path d="M12 12l-8.4 5.6a.8.8 0 0 0 .4 1.4h16a.8.8 0 0 0 .4-1.4z"/></svg></span>
+          <div><b>Outfits &amp; styling</b><p>Please share the number of outfits, styling and shoot ideas in advance. Mood boards and references are always welcome.</p></div>
+        </li>
+        <li>
+          <span class="gi"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/><circle cx="12" cy="13.5" r="3.5"/></svg></span>
+          <div><b>Photo usage</b><p>Please let me know where the photos will be used before the shoot day.</p></div>
+        </li>
+        <li>
+          <span class="gi"><svg viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></svg></span>
+          <div><b>A respectful set</b><p>A safe, comfortable and professional environment is a must, with zero tolerance for inappropriate behaviour.</p></div>
+        </li>
+        <li>
+          <span class="gi"><svg viewBox="0 0 24 24"><path d="M14 4h4a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 18 20h-4"/><path d="M10 16l4-4-4-4M14 12H4"/></svg></span>
+          <div><b>Right to leave</b><p>I reserve the right to leave the shoot premises at any time if I feel unsafe, uncomfortable or disrespected. Leaving the premises at <span data-end>8:00 PM</span> is mandatory, whatever stage the shoot is at.</p></div>
+        </li>
+        <li>
+          <span class="gi"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/></svg></span>
+          <div><b>Changes &amp; cancellations</b><p>Please be on time. If anything changes or you need to cancel, let me know as early as possible.</p></div>
+        </li>
+      </ul>
+      <p class="thanks">Thank you for understanding!</p>
+    </section>
+
+    <form id="booking" novalidate>
+
+      <section class="card" id="sec-date">
+        <h2>Pick a date</h2>
+        <p class="sub">Choose your preferred shoot day.</p>
+        <div class="cal">
+          <div class="cal-head">
+            <button type="button" class="cal-nav" id="prevM" aria-label="Previous month"><svg viewBox="0 0 14 14"><path d="M9 2L4 7l5 5"/></svg></button>
+            <div class="cal-title" id="calTitle" aria-live="polite"></div>
+            <button type="button" class="cal-nav" id="nextM" aria-label="Next month"><svg viewBox="0 0 14 14"><path d="M5 2l5 5-5 5"/></svg></button>
+          </div>
+          <div class="cal-dow"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend" id="legend" hidden>
+            <span><i class="lg-sel"></i>Selected</span><span><i class="lg-lim"></i>Partly booked</span><span><i class="lg-bk"></i>Unavailable</span>
+          </div>
+          <p class="cal-status" id="calStatus"></p>
+        </div>
+        <div class="picked" id="picked">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+          <span id="pickedText">No date selected yet</span>
+        </div>
+        <em class="errmsg">Please choose a date for the shoot.</em>
+      </section>
+
+      <section class="card">
+        <h2>Timings</h2>
+        <p class="sub">Shoot hours: <span data-hours>7:00 AM – 8:00 PM</span>. Overtime is charged hourly, and there is no overtime after <span data-end>8:00 PM</span>.</p>
+        <div class="row2">
+          <label class="field" id="f-start"><span>Start time</span><select id="start"></select><em class="errmsg">Choose a start time.</em></label>
+          <label class="field" id="f-end"><span>End time</span><select id="end" disabled></select><em class="errmsg">Choose an end time.</em></label>
+        </div>
+        <p class="hint" id="duration"></p>
+      </section>
+
+      <section class="card">
+        <h2>Location</h2>
+        <p class="sub">Where will we be shooting?</p>
+        <label class="field" id="f-loc"><span>Venue / address</span>
+          <textarea id="location" rows="2" placeholder="Studio or venue name, street, area, city"></textarea>
+          <em class="errmsg">Please add the shoot location.</em></label>
+        <label class="field"><span>Google Maps link <i class="opt">(optional)</i></span>
+          <input type="url" id="maps" inputmode="url" placeholder="https://maps.app.goo.gl/…"></label>
+        <div class="field"><span>Setting</span>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="setting" value="Indoor / studio"><span>Indoor / studio</span></label>
+            <label class="chip"><input type="radio" name="setting" value="Outdoor"><span>Outdoor</span></label>
+            <label class="chip"><input type="radio" name="setting" value="Indoor & outdoor"><span>Both</span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>About the shoot</h2>
+        <p class="sub">A few details so I can prepare.</p>
+        <label class="field" id="f-name"><span>Your name</span>
+          <input type="text" id="clientName" autocomplete="name" placeholder="Full name">
+          <em class="errmsg">Please add your name.</em></label>
+        <label class="field"><span>Brand / company <i class="opt">(optional)</i></span>
+          <input type="text" id="brand" autocomplete="organization" placeholder="Brand, studio or agency"></label>
+        <div class="row2">
+          <label class="field" id="f-phone"><span>WhatsApp / phone</span>
+            <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx">
+            <em class="errmsg">Please add a contact number.</em></label>
+          <label class="field" id="f-email"><span>Email <i class="opt">(optional)</i></span>
+            <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@email.com">
+            <em class="errmsg">That email doesn't look right.</em></label>
+        </div>
+        <label class="field" id="f-type"><span>Type of shoot</span>
+          <select id="shootType">
+            <option value="">Select</option>
+            <option>Fashion / editorial</option>
+            <option>Brand / commercial</option>
+            <option>Product / e-commerce</option>
+            <option>Bridal / formal wear</option>
+            <option>Video / TVC</option>
+            <option>Portfolio / test shoot</option>
+            <option>Other</option>
+          </select>
+          <em class="errmsg">Please choose the type of shoot.</em></label>
+        <label class="field" id="f-outfits"><span>Number of outfits</span>
+          <select id="outfits">
+            <option value="">Select</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+            <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+            <option value="More than 10">More than 10</option>
+          </select>
+          <em class="errmsg">Please choose the number of outfits.</em></label>
+        <div class="field"><span>Where will the photos be used?</span>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="usage" value="Social media"><span>Social media</span></label>
+            <label class="chip"><input type="checkbox" name="usage" value="Website / e-commerce"><span>Website / e-commerce</span></label>
+            <label class="chip"><input type="checkbox" name="usage" value="Print / billboards"><span>Print / billboards</span></label>
+            <label class="chip"><input type="checkbox" name="usage" value="Paid ads"><span>Paid ads</span></label>
+            <label class="chip"><input type="checkbox" name="usage" value="Lookbook / catalogue"><span>Lookbook / catalogue</span></label>
+            <label class="chip"><input type="checkbox" name="usage" value="Not sure yet"><span>Not sure yet</span></label>
+          </div>
+        </div>
+        <label class="field"><span>Styling &amp; concept <i class="opt">(optional)</i></span>
+          <textarea id="concept" rows="3" placeholder="Styling, mood board link, shoot ideas…"></textarea></label>
+      </section>
+
+      <section class="card">
+        <h2>Acknowledgement</h2>
+        <p class="sub">Please confirm you've read the shoot guidelines.</p>
+        <div id="f-ack">
+          <label class="ack"><input type="checkbox" id="agree"><span>I have read and agree to the shoot guidelines above, including hourly overtime charges, no overtime after <span data-end>8:00 PM</span>, and your right to leave the premises if the set is unsafe or disrespectful.</span></label>
+          <em class="errmsg">Please tick the box to acknowledge the guidelines.</em>
+        </div>
+        <label class="field sig" id="f-sig"><span>Full name (as signature)</span>
+          <input type="text" id="signature" autocomplete="name">
+          <em class="errmsg">Please type your full name.</em></label>
+        <div class="sigmeta"><span>Signed on</span><span id="sigDate"></span></div>
+        <button class="btn" type="submit" id="submitBtn">Send booking request ♡</button>
+        <p class="fine">This sends a request. Your booking is confirmed once I reply.</p>
+      </section>
+    </form>
+  </main>
+
+  <section class="card done" id="doneView" hidden>
+    <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="doneTitle">Thank you!</h2>
+    <p class="sub" id="doneMsg"></p>
+    <dl class="sum" id="summary"></dl>
+    <a class="btn" id="waBtn" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/></svg>
+      <span>Send on WhatsApp</span></a>
+    <a class="btn ghost" id="mailBtn">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+      <span>Send by email</span></a>
+    <a class="btn ghost" id="calBtn" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
+      <span>Add to your Google Calendar</span></a>
+    <button class="linkbtn" type="button" id="editBtn">Edit request</button>
+  </section>
+</div>
+
+<footer class="curtain">
+  <q>Looking forward to creating something beautiful together.</q>
+  <span class="who" data-name>Abeeha Jaffery</span>
+  <a class="foot-ig" data-ig target="_blank" rel="noopener" hidden><b data-ig-handle></b></a>
+</footer>
+
+<script>
+/* =====================================================================
+   EDIT THESE DETAILS
+   ===================================================================== */
+const CONFIG = {
+  modelName: "Abeeha Jaffery",      // shown on the page and in messages
+  whatsapp:  "923369886788",        // country code + number, digits only
+  instagram: "abeeha.jaffery",      // Instagram username, without @
+  email:     "",                    // optional, e.g. "you@gmail.com" (adds an email button)
+  timezone:  "Asia/Karachi",
+  workStart: "07:00",               // 24-hour format
+  workEnd:   "20:00",
+  slotMinutes: 30,                  // time-picker steps
+  monthsAhead: 6,                   // how far ahead clients can book
+  bookedDates: [],                  // dates to block by hand, e.g. ["2026-12-05","2026-12-12"]
+  // Google Apps Script web-app URL (calendar-connector.gs). Works only when this page
+  // is hosted on a normal website; pages on claude.ai can't reach outside services.
+  calendarScriptUrl: ""
+};
+/* ===================================================================== */
+
+{
+  const $ = s => document.querySelector(s);
+  const pad = n => String(n).padStart(2, "0");
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const fromMin = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+  const fmt12 = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 && h < 24 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + pad(m) + " " + ap; };
+  const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return { y, m, d }; };
+  const longDate = k => { const { y, m, d } = parseKey(k); return WEEKDAYS[new Date(y, m - 1, d).getDay()] + ", " + d + " " + MONTHS[m - 1] + " " + y; };
+  const dur = mins => { const h = Math.floor(mins / 60), m = mins % 60; return [h ? h + (h > 1 ? " hrs" : " hr") : "", m ? m + " min" : ""].filter(Boolean).join(" "); };
+
+  function tzParts(date) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.timezone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(date).forEach(x => (p[x.type] = x.value));
+    return p;
+  }
+  function nowInTZ() {
+    try { const p = tzParts(new Date()); return { key: `${p.year}-${p.month}-${p.day}`, min: (+p.hour % 24) * 60 + +p.minute }; }
+    catch (e) { const d = new Date(); return { key: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, min: d.getHours() * 60 + d.getMinutes() }; }
+  }
+
+  const NOW = nowInTZ(), TODAY = NOW.key, T = parseKey(TODAY);
+  const WS = toMin(CONFIG.workStart), WE = toMin(CONFIG.workEnd), STEP = CONFIG.slotMinutes;
+  const MIN_IDX = T.y * 12 + (T.m - 1), MAX_IDX = MIN_IDX + CONFIG.monthsAhead;
+  const state = { y: T.y, m: T.m - 1, selected: null, busy: {}, full: new Set(CONFIG.bookedDates), loaded: new Set(), sent: null };
+
+  /* ---------- static text ---------- */
+  document.querySelectorAll("[data-name]").forEach(el => {
+    if (el.classList.contains("name")) {
+      el.textContent = "";
+      CONFIG.modelName.trim().split(/\s+/).forEach(w => { const s = document.createElement("span"); s.textContent = w; el.appendChild(s); });
+    } else el.textContent = CONFIG.modelName;
+  });
+  document.querySelectorAll("[data-hours]").forEach(el => (el.textContent = fmt12(CONFIG.workStart) + " – " + fmt12(CONFIG.workEnd)));
+  document.querySelectorAll("[data-end]").forEach(el => (el.textContent = fmt12(CONFIG.workEnd)));
+  document.title = CONFIG.modelName + " · Shoot Booking";
+  const ig = (CONFIG.instagram || "").replace(/^@/, "").trim();
+  if (ig) {
+    document.querySelectorAll("[data-ig]").forEach(a => { a.href = "https://www.instagram.com/" + encodeURIComponent(ig) + "/"; a.hidden = false; });
+    document.querySelectorAll("[data-ig-handle]").forEach(el => (el.textContent = "@" + ig));
+  }
+  $("#sigDate").textContent = longDate(TODAY);
+  $("#legend").hidden = !(CONFIG.calendarScriptUrl || CONFIG.bookedDates.length);
+
+  /* ---------- availability ---------- */
+  function busyFor(key) {
+    const list = (state.busy[key] || []).map(([a, b]) => [toMin(a), toMin(b)]);
+    if (key === TODAY) list.push([0, NOW.min + 60]);            // nothing within the next hour today
+    return list;
+  }
+  const overlaps = (s, e, list) => list.some(([a, b]) => a < e && b > s);
+  function startSlots(key) {
+    const busy = key ? busyFor(key) : [], out = [];
+    for (let s = WS; s + STEP <= WE; s += STEP) out.push({ t: fromMin(s), ok: !overlaps(s, s + STEP, busy) });
+    return out;
+  }
+  function endSlots(key, start) {
+    const busy = key ? busyFor(key) : [], s = toMin(start), out = [];
+    for (let e = s + STEP; e <= WE; e += STEP) { if (overlaps(s, e, busy)) break; out.push(fromMin(e)); }
+    return out;
+  }
+  function dayStatus(key) {
+    if (key < TODAY) return "past";
+    if (state.full.has(key)) return "booked";
+    if (!startSlots(key).some(x => x.ok)) return "booked";
+    if ((state.busy[key] || []).some(([a, b]) => toMin(a) < WE && toMin(b) > WS)) return "limited";
+    return "open";
+  }
+
+  async function loadMonth(y, m) {
+    const url = CONFIG.calendarScriptUrl, id = y + "-" + m;
+    if (!url || state.loaded.has(id)) return;
+    state.loaded.add(id);
+    const last = new Date(y, m + 1, 0).getDate();
+    const q = `from=${y}-${pad(m + 1)}-01&to=${y}-${pad(m + 1)}-${pad(last)}`;
+    $("#calStatus").textContent = "Checking my availability…";
+    try {
+      const r = await fetch(url + (url.includes("?") ? "&" : "?") + q);
+      const j = await r.json();
+      if (!j.ok) throw new Error("bad response");
+      Object.keys(j.busy || {}).forEach(k => (state.busy[k] = j.busy[k]));
+      (j.fullDays || []).forEach(k => state.full.add(k));
+      $("#calStatus").textContent = "Showing live availability from my calendar.";
+      if (state.selected && dayStatus(state.selected) === "booked") { state.selected = null; updatePicked(); }
+      renderCal(); fillTimes();
+    } catch (e) {
+      $("#calStatus").textContent = "";
+    }
+  }
+
+  /* ---------- calendar ---------- */
+  function renderCal() {
+    const y = state.y, m = state.m;
+    $("#calTitle").textContent = MONTHS[m] + " " + y;
+    const grid = $("#calGrid"); grid.innerHTML = "";
+    const offset = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    for (let i = 0; i < offset; i++) grid.appendChild(document.createElement("span"));
+    for (let d = 1; d <= days; d++) {
+      const key = `${y}-${pad(m + 1)}-${pad(d)}`, st = dayStatus(key);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "day"; b.textContent = d;
+      if (st === "past" || st === "booked") { b.disabled = true; b.classList.add(st); }
+      if (st === "limited") b.classList.add("limited");
+      if (key === TODAY) b.classList.add("today");
+      if (key === state.selected) { b.classList.add("selected"); b.setAttribute("aria-pressed", "true"); }
+      b.setAttribute("aria-label", longDate(key) + (st === "booked" ? ", unavailable" : st === "limited" ? ", partly booked" : ""));
+      b.addEventListener("click", () => selectDate(key));
+      grid.appendChild(b);
+    }
+    const idx = y * 12 + m;
+    $("#prevM").disabled = idx <= MIN_IDX;
+    $("#nextM").disabled = idx >= MAX_IDX;
+    loadMonth(y, m);
+  }
+  function shiftMonth(n) {
+    const idx = Math.min(MAX_IDX, Math.max(MIN_IDX, state.y * 12 + state.m + n));
+    state.y = Math.floor(idx / 12); state.m = idx % 12; renderCal();
+  }
+  $("#prevM").addEventListener("click", () => shiftMonth(-1));
+  $("#nextM").addEventListener("click", () => shiftMonth(1));
+
+  function updatePicked() {
+    $("#picked").classList.toggle("on", !!state.selected);
+    $("#pickedText").textContent = state.selected ? longDate(state.selected) : "No date selected yet";
+  }
+  function selectDate(key) {
+    state.selected = key;
+    $("#sec-date").classList.remove("bad");
+    updatePicked(); renderCal(); fillTimes();
+  }
+
+  /* ---------- time pickers ---------- */
+  function fillTimes() {
+    const sSel = $("#start"), prevS = sSel.value, prevE = $("#end").value;
+    const slots = startSlots(state.selected);
+    sSel.innerHTML = '<option value="">Select</option>' +
+      slots.map(x => `<option value="${x.t}"${x.ok ? "" : " disabled"}>${fmt12(x.t)}${x.ok ? "" : " – unavailable"}</option>`).join("");
+    if (slots.some(x => x.t === prevS && x.ok)) sSel.value = prevS;
+    fillEnd(prevE);
+  }
+  function fillEnd(prevE) {
+    const sSel = $("#start"), eSel = $("#end");
+    if (!sSel.value) { eSel.innerHTML = '<option value="">Select</option>'; eSel.disabled = true; updateDuration(); return; }
+    const ends = endSlots(state.selected, sSel.value);
+    eSel.disabled = false;
+    eSel.innerHTML = '<option value="">Select</option>' + ends.map(t => `<option value="${t}">${fmt12(t)}</option>`).join("");
+    if (ends.includes(prevE)) eSel.value = prevE;
+    updateDuration();
+  }
+  function updateDuration() {
+    const s = $("#start").value, e = $("#end").value;
+    $("#duration").innerHTML = s && e ? `Duration: <b>${dur(toMin(e) - toMin(s))}</b>` : "";
+  }
+  $("#start").addEventListener("change", () => fillEnd($("#end").value));
+  $("#end").addEventListener("change", updateDuration);
+
+  /* ---------- validation ---------- */
+  const form = $("#booking");
+  ["input", "change"].forEach(ev => form.addEventListener(ev, e => { const w = e.target.closest(".bad"); if (w) w.classList.remove("bad"); }));
+
+  function validate() {
+    const email = $("#email").value.trim();
+    const checks = [
+      ["#sec-date", !!state.selected],
+      ["#f-start", !!$("#start").value],
+      ["#f-end", !!$("#end").value],
+      ["#f-loc", $("#location").value.trim().length > 2],
+      ["#f-name", $("#clientName").value.trim().length > 1],
+      ["#f-phone", $("#phone").value.replace(/\D/g, "").length >= 7],
+      ["#f-email", !email || /^\S+@\S+\.\S+$/.test(email)],
+      ["#f-type", !!$("#shootType").value],
+      ["#f-outfits", !!$("#outfits").value],
+      ["#f-ack", $("#agree").checked],
+      ["#f-sig", $("#signature").value.trim().length > 1]
+    ];
+    let first = null;
+    checks.forEach(([sel, ok]) => { const el = $(sel); el.classList.toggle("bad", !ok); if (!ok && !first) first = el; });
+    if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+    return true;
+  }
+
+  /* ---------- request content ---------- */
+  function collect() {
+    const v = id => $("#" + id).value.trim();
+    const checked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+    return {
+      date: state.selected, start: v("start"), end: v("end"),
+      location: v("location"), maps: v("maps"), setting: checked("setting")[0] || "",
+      client: v("clientName"), brand: v("brand"), phone: v("phone"), email: v("email"),
+      type: v("shootType"), outfits: v("outfits"), usage: checked("usage"), concept: v("concept"),
+      signature: v("signature"), signedOn: longDate(TODAY)
+    };
+  }
+  function rows(b) {
+    return [
+      ["📅", "Date", longDate(b.date)],
+      ["⏰", "Time", `${fmt12(b.start)} – ${fmt12(b.end)} (${dur(toMin(b.end) - toMin(b.start))})`],
+      ["📍", "Location", b.location + (b.setting ? ` (${b.setting})` : "")],
+      ["🗺️", "Map", b.maps],
+      ["👤", "Client", b.client + (b.brand ? ` – ${b.brand}` : "")],
+      ["📞", "Phone", b.phone],
+      ["✉️", "Email", b.email],
+      ["🎬", "Shoot type", b.type],
+      ["👗", "Outfits", b.outfits],
+      ["📸", "Photo usage", b.usage.join(", ")],
+      ["✨", "Styling / concept", b.concept],
+      ["✅", "Guidelines", `Read & agreed (incl. hourly overtime, no overtime after ${fmt12(CONFIG.workEnd)}, right to leave an unsafe set) – signed by ${b.signature} on ${b.signedOn}`]
+    ].filter(r => r[2]);
+  }
+  const stamp = (key, t) => key.replace(/-/g, "") + "T" + t.replace(":", "") + "00";
+  function calDetails(b) {
+    return rows(b).filter(r => !["Date", "Time", "Location"].includes(r[1]))
+      .map(r => `${r[1]}: ${r[2]}`).join("\n").slice(0, 900);
+  }
+  function gcalLink(b) {
+    const p = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `Shoot – ${b.client}${b.brand ? " (" + b.brand + ")" : ""}`,
+      dates: `${stamp(b.date, b.start)}/${stamp(b.date, b.end)}`,
+      ctz: CONFIG.timezone, location: b.location, details: calDetails(b)
+    });
+    return "https://calendar.google.com/calendar/render?" + p.toString();
+  }
+  function clientCalLink(b) {
+    const details = [`Photoshoot with ${CONFIG.modelName}`, "Status: requested – awaiting confirmation", b.type ? "Shoot type: " + b.type : "", b.maps ? "Map: " + b.maps : ""].filter(Boolean).join("\n");
+    const p = new URLSearchParams({
+      action: "TEMPLATE", text: `Photoshoot with ${CONFIG.modelName} (requested)`,
+      dates: `${stamp(b.date, b.start)}/${stamp(b.date, b.end)}`,
+      ctz: CONFIG.timezone, location: b.location, details: details
+    });
+    return "https://calendar.google.com/calendar/render?" + p.toString();
+  }
+  function message(b, withCalLink) {
+    const out = [`Hi ${CONFIG.modelName}! ♡ I'd like to book a shoot:`, ""];
+    rows(b).forEach(r => out.push(`${r[0]} ${r[1]}: ${r[2]}`));
+    if (withCalLink) out.push("", "➕ Add to your calendar:", gcalLink(b));
+    return out.join("\n");
+  }
+
+  /* ---------- submit ---------- */
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!validate()) return;
+    const b = collect();
+    const btn = $("#submitBtn");
+    btn.disabled = true; btn.textContent = "Preparing…";
+    let saved = false;
+    if (CONFIG.calendarScriptUrl) {
+      try {
+        const r = await fetch(CONFIG.calendarScriptUrl, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ date: b.date, start: b.start, end: b.end, client: b.client + (b.brand ? " (" + b.brand + ")" : ""), location: b.location, details: message(b, false) })
+        });
+        saved = !!(await r.json()).ok;
+      } catch (err) { saved = false; }
+    }
+    btn.disabled = false; btn.textContent = "Send booking request ♡";
+    showDone(b, saved);
+  });
+
+  function showDone(b, saved) {
+    state.sent = b;
+    $("#doneTitle").textContent = `Thank you, ${b.client.split(/\s+/)[0]}!`;
+    $("#doneMsg").textContent = saved
+      ? "Your request is in and has been pencilled into my calendar. Send me a quick WhatsApp too, and I'll confirm shortly."
+      : "Your request is ready. Just tap below to send it to me on WhatsApp, and I'll confirm my availability shortly.";
+    const sum = $("#summary"); sum.innerHTML = "";
+    rows(b).forEach(r => {
+      const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = r[1]; dd.textContent = r[2]; div.append(dt, dd); sum.appendChild(div);
+    });
+    const text = message(b, !saved);
+    const wa = CONFIG.whatsapp.replace(/\D/g, "");
+    $("#waBtn").hidden = !wa;
+    $("#waBtn").href = `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
+    $("#mailBtn").hidden = !CONFIG.email;
+    $("#mailBtn").href = `mailto:${CONFIG.email}?subject=${encodeURIComponent("Shoot booking request – " + longDate(b.date))}&body=${encodeURIComponent(text)}`;
+    $("#mailBtn span").textContent = "Email " + CONFIG.email;
+    $("#calBtn").href = clientCalLink(b);
+    $("#formView").hidden = true; $("#doneView").hidden = false;
+    $("#doneView").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("#editBtn").addEventListener("click", () => { $("#doneView").hidden = true; $("#formView").hidden = false; $("#sec-date").scrollIntoView({ behavior: "smooth" }); });
+
+  /* ---------- go ---------- */
+  renderCal(); fillTimes();
+}
+</script>
+</body>
+</html>
