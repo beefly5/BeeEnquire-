@@ -167,7 +167,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 <header class="band plaster no-print">
   <svg class="mini"><use href="#arch"/></svg>
   <h1 id="bandTitle">Quotation</h1>
-  <p id="bandSub">Fill in the client details, add the amount and send.</p>
+  <p id="bandSub">Client requests open here with all their details already filled in.</p>
 </header>
 
 <div class="wrap">
@@ -572,7 +572,7 @@ const CONFIG = {
     // header + summary
     const who = [q.c, q.b].filter(Boolean).join(" · ");
     $("#quickTitle").textContent = who ? who : "New quotation";
-    $("#quickSub").textContent = who ? "Add the agreed amount, then send the quotation." : "Fill in the client details below, then add the amount.";
+    $("#quickSub").textContent = who ? "Add the agreed amount, then send the quotation." : "Tip: open the link at the bottom of a client's WhatsApp request and everything below fills itself in. To write a quote by hand, fill in the details below.";
     const dl = $("#quickSum"), rows = summaryRows(q); dl.innerHTML = "";
     rows.forEach(r => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = r[0]; dd.textContent = r[1]; d.append(dt, dd); dl.appendChild(d); });
     dl.hidden = !rows.length;
