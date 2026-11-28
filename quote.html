@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE    warm, editorial, couture; a quotation that feels like part of her studio
+IDEA     the same plaster-and-arch studio set, now as letterhead
+PICTURE  a small arched niche above her name heading the quotation
+COLOUR   sand plaster, espresso ink, oxblood accent
+TYPE     Bodoni Moda italic display + Jost text
+*/
+:root{
+  color-scheme:light;
+  --plaster:#E7D7C3; --peach:#DDAA90; --peach-2:#CF977C;
+  --paper:#FCF8F2; --stone:#F3EADF; --ink:#2B1C17; --muted:#77625A; --faint:#B3A092;
+  --line:#E6D8C8; --ox:#7A1F2B; --ox-dk:#5A1520; --ox-soft:#F1DEDA; --err:#A8262F;
+  --serif:'Bodoni Moda','Bodoni 72',Didot,Georgia,serif;
+  --sans:'Jost',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .17 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;
+  background:var(--grain),radial-gradient(60% 30% at 12% 28%,rgba(255,247,236,.6),transparent 70%),radial-gradient(55% 30% at 92% 60%,rgba(190,156,122,.32),transparent 70%),var(--plaster)}
+.plaster{background:var(--grain),radial-gradient(55% 45% at 28% 18%,rgba(255,236,222,.65),transparent 70%),radial-gradient(50% 50% at 86% 80%,rgba(168,100,74,.26),transparent 70%),linear-gradient(180deg,var(--peach),var(--peach-2))}
+.band{text-align:center;padding:30px 16px 34px}
+.mini{display:block;width:56px;height:66px;margin:0 auto 10px}
+.band h1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(32px,9.5vw,44px);line-height:1.05}
+.band p{color:#4A322A;margin-top:8px;font-size:15.5px}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 56px}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 20px 24px;margin-top:18px;box-shadow:0 22px 44px -32px rgba(80,40,25,.55)}
+.card h2{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.1;text-wrap:balance}
+.sub{color:var(--muted);font-weight:300;font-size:15px;margin-top:6px}
+
+.field{display:block;margin-top:16px;position:relative}
+.field > span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.opt{font-style:normal;font-weight:400;color:var(--faint)}
+input[type=text],input[type=tel],input[type=number],input[type=date],input[type=time],select,textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:#FFFDF9;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:56px;line-height:1.45}
+select{padding-right:34px;background-repeat:no-repeat;background-position:right 13px center;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2377625A' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+::placeholder{color:#B9AA9E}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-shadow:0 0 0 3px var(--ox-soft)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 15px;border:1px solid var(--line);border-radius:999px;font-size:14.5px;background:#FFFDF9;cursor:pointer}
+.chip input:checked + span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip input:focus-visible + span{outline:2px solid var(--ox);outline-offset:2px}
+.errmsg{display:none;font-style:normal;color:var(--err);font-size:13.5px;margin-top:6px}
+.bad > .errmsg,.bad .errmsg{display:block}
+.bad input,.bad select,.bad textarea{border-color:var(--err)}
+
+/* charges editor */
+.irow{padding:14px 0;border-top:1px solid var(--line)}
+.irow:first-child{border-top:0;padding-top:6px}
+.i-nums{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr) minmax(0,1.1fr) 44px;gap:8px;align-items:end;margin-top:8px}
+.i-nums label span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.i-amt{font-weight:500;text-align:right;padding-bottom:13px;white-space:nowrap;font-size:14.5px;font-variant-numeric:tabular-nums}
+.i-del{width:44px;height:48px;border:1px solid var(--line);border-radius:12px;background:#FFFDF9;color:var(--muted);font-size:20px;cursor:pointer}
+.i-del:hover{border-color:var(--ox);color:var(--ox)}
+.quick{margin-top:12px}
+.chip-btn{min-height:40px;padding:6px 14px;border:1px dashed var(--faint);border-radius:999px;background:transparent;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.chip-btn:hover{border-color:var(--ox);color:var(--ox)}
+.totals{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+.trow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15.5px}
+.trow span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.trow.total{font-family:var(--serif);font-size:24px;font-weight:500;padding-top:10px;margin-top:6px;border-top:1px solid var(--line)}
+.trow.muted{color:var(--muted);font-size:14.5px}
+.terms{list-style:none;margin-top:6px}
+.terms li{position:relative;padding:5px 0 5px 22px;font-size:15px;line-height:1.5}
+.terms li::before{content:"♡";position:absolute;left:0;top:5px;color:var(--ox);font-size:13px}
+.preview-terms{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--stone)}
+.preview-terms b{font-weight:500;font-size:14px}
+.preview-terms .terms li{font-size:14px;color:var(--muted)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:20px;padding:14px 20px;border-radius:999px;border:1px solid var(--ox);background:var(--ox);color:#FFF8F3;font:inherit;font-size:16px;font-weight:500;letter-spacing:.02em;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--ox-dk);border-color:var(--ox-dk)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn.ghost{background:transparent;color:var(--ink);border-color:rgba(43,28,23,.3);margin-top:10px}
+.btn.ghost:hover{background:var(--stone);border-color:var(--ink)}
+.fine{font-size:13.5px;color:var(--muted);text-align:center;margin-top:10px}
+.linkbox{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--stone);font-size:13px;overflow-wrap:anywhere;color:var(--muted);max-height:92px;overflow:auto;user-select:all}
+
+/* quotation document */
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-top:20px;box-shadow:0 24px 48px -32px rgba(80,40,25,.6)}
+.doc-head{text-align:center;padding:30px 20px 24px}
+.doc-head .nm{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(30px,9vw,40px);line-height:1.05}
+.doc-head .lbl{margin-top:6px;font-family:var(--serif);font-size:19px;color:#4A322A}
+.doc-body{padding:18px 20px 24px}
+.doc-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.doc-meta div{background:var(--stone);border-radius:12px;padding:10px 6px}
+.doc-meta span{display:block;font-size:12.5px;color:var(--muted)}
+.doc-meta b{font-weight:500;font-size:14px;line-height:1.3;display:block}
+.expired{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ox-soft);color:var(--ox-dk);font-size:14.5px;text-align:center}
+.doc-sec{margin-top:24px}
+.doc-sec h3{font-family:var(--serif);font-weight:500;font-size:21px;margin-bottom:6px}
+.for b{display:block;font-weight:500;font-size:17px}
+.for span{color:var(--muted);font-size:15px}
+.sum{border-top:1px solid var(--line)}
+.sum div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum dt{color:var(--muted);font-size:13.5px;padding-top:1px}
+.sum dd{overflow-wrap:anywhere}
+.item{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item b{font-weight:500;display:block;line-height:1.35}
+.item small{color:var(--muted);font-size:13.5px}
+.item > span{white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:1px}
+.pre{white-space:pre-line;font-size:15px;overflow-wrap:anywhere}
+.doc-foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13.5px}
+.doc-foot a{color:inherit}
+body.doc-mode .band{display:none}
+
+@media (max-width:380px){
+  .card,.doc-body{padding-left:16px;padding-right:16px}
+  .i-nums{grid-template-columns:minmax(0,.7fr) minmax(0,1.2fr) minmax(0,1fr) 40px}
+  .sum div{grid-template-columns:88px minmax(0,1fr)}
+}
+@media print{
+  body{background:#fff}
+  .no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .doc{border:0;box-shadow:none;margin:0;border-radius:0}
+  .doc-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .item,.sum div,.doc-sec{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="arch" viewBox="0 0 64 76">
+    <path d="M14 74V34a18 18 0 0 1 36 0v40Z" fill="#C98D73" opacity=".55"/>
+    <path d="M7 74V33a25 25 0 0 1 50 0v41" fill="none" stroke="#F3EADF" stroke-width="5"/>
+    <path d="M3 74h58" stroke="#8A4C38" stroke-opacity=".35" stroke-width="1.5"/>
+  </symbol>
+</svg>
+
+<header class="band plaster no-print">
+  <svg class="mini"><use href="#arch"/></svg>
+  <h1>Quotation builder</h1>
+  <p>Fill this in, then send the quotation link to your client.</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= BUILDER (for Abeeha) ================= -->
+  <main id="builder">
+    <section class="card">
+      <h2>Client &amp; shoot</h2>
+      <label class="field" id="b-client"><span>Client name</span>
+        <input type="text" id="qClient" placeholder="Full name"><em class="errmsg">Please add the client's name.</em></label>
+      <div class="row2">
+        <label class="field"><span>Brand</span><input type="text" id="qBrand" placeholder="Brand name"></label>
+        <label class="field"><span>Client WhatsApp</span><input type="tel" id="qPhone" inputmode="tel" placeholder="+92 3xx xxxxxxx"></label>
+      </div>
+      <div class="field"><span>Type of shoot</span>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="qkind" value="Web"><span>Web</span></label>
+          <label class="chip"><input type="radio" name="qkind" value="Campaign"><span>Campaign</span></label>
+          <label class="chip"><input type="radio" name="qkind" value="Web & campaign"><span>Both</span></label>
+        </div>
+      </div>
+      <label class="field"><span>Shoot date</span><input type="date" id="qDate"></label>
+      <div class="row2">
+        <label class="field"><span>Start time</span><input type="time" id="qStart" step="1800"></label>
+        <label class="field"><span>End time</span><input type="time" id="qEnd" step="1800"></label>
+      </div>
+      <label class="field"><span>Location</span><input type="text" id="qLoc" placeholder="Venue, area, city"></label>
+      <div class="row3">
+        <label class="field"><span>Outfits</span><input type="text" id="qOutfits" inputmode="numeric"></label>
+        <label class="field"><span>Combos</span><input type="text" id="qCombos" inputmode="numeric"></label>
+        <label class="field"><span>Videos</span><input type="text" id="qVideos" inputmode="numeric"></label>
+      </div>
+      <label class="field"><span>Type of outfits</span><input type="text" id="qOutfitType" placeholder="e.g. lawn suits, formal wear"></label>
+    </section>
+
+    <section class="card" id="b-items">
+      <h2>Charges</h2>
+      <p class="sub">Add each charge with its quantity and rate (<span data-cur>Rs</span>).</p>
+      <div id="items"></div>
+      <div class="chips quick">
+        <button type="button" class="chip-btn" data-preset="day">+ Full day</button>
+        <button type="button" class="chip-btn" data-preset="half">+ Half day</button>
+        <button type="button" class="chip-btn" data-preset="hour">+ Per hour</button>
+        <button type="button" class="chip-btn" data-preset="outfit">+ Per outfit</button>
+        <button type="button" class="chip-btn" data-preset="combo">+ Per combo</button>
+        <button type="button" class="chip-btn" data-preset="video">+ Per video</button>
+        <button type="button" class="chip-btn" data-preset="travel">+ Travel</button>
+        <button type="button" class="chip-btn" data-preset="custom">+ Other</button>
+      </div>
+      <em class="errmsg">Add at least one charge with a rate.</em>
+      <label class="field"><span>Discount <i class="opt">(optional, amount)</i></span><input type="number" id="qDisc" inputmode="numeric" min="0" placeholder="0"></label>
+      <div class="totals" id="liveTotals"></div>
+    </section>
+
+    <section class="card">
+      <h2>Terms</h2>
+      <p class="sub">These are remembered on this phone for your next quotation.</p>
+      <div class="row2">
+        <label class="field"><span>Overtime per hour</span><input type="number" id="qOrh" inputmode="numeric" min="0" placeholder="Rate"></label>
+        <label class="field"><span>Advance to confirm</span>
+          <select id="qAdv"><option value="0">No advance</option><option value="25">25%</option><option value="30">30%</option><option value="50" selected>50%</option><option value="100">100%</option></select></label>
+      </div>
+      <label class="field"><span>Quotation valid for</span>
+        <select id="qValid"><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
+      <label class="field"><span>Payment details <i class="opt">(optional)</i></span>
+        <textarea id="qPay" rows="3" placeholder="How the client should pay (bank, account title, etc.)"></textarea></label>
+      <label class="field"><span>Notes <i class="opt">(optional)</i></span>
+        <textarea id="qNotes" rows="2" placeholder="Anything else for this client"></textarea></label>
+      <div class="preview-terms"><b>Included on every quotation</b><ul class="terms" id="termsPreview"></ul></div>
+    </section>
+
+    <section class="card">
+      <h2>Send quotation</h2>
+      <label class="field"><span>Quotation number</span><input type="text" id="qNo"></label>
+      <button type="button" class="btn" id="createBtn">Create quotation</button>
+      <div id="result" hidden>
+        <p class="fine" style="margin-top:16px">Your quotation link is ready:</p>
+        <div class="linkbox" id="linkBox"></div>
+        <a class="btn" id="sendBtn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/></svg>
+          <span>Send to client on WhatsApp</span></a>
+        <button type="button" class="btn ghost" id="copyBtn">Copy link</button>
+        <a class="btn ghost" id="previewBtn">Preview quotation</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= QUOTATION (what the client sees) ================= -->
+  <article class="doc" id="docView" hidden>
+    <header class="doc-head plaster">
+      <svg class="mini"><use href="#arch"/></svg>
+      <div class="nm" data-name>Abeeha Jaffery</div>
+      <div class="lbl">Quotation</div>
+    </header>
+    <div class="doc-body">
+      <div class="doc-meta">
+        <div><span>Quotation no.</span><b id="dNo"></b></div>
+        <div><span>Issued</span><b id="dIssued"></b></div>
+        <div><span>Valid until</span><b id="dValid"></b></div>
+      </div>
+      <p class="expired" id="dExpired" hidden></p>
+
+      <section class="doc-sec"><h3>Prepared for</h3><p class="for" id="dFor"></p></section>
+      <section class="doc-sec" id="dShootSec"><h3>Shoot details</h3><dl class="sum" id="dShoot"></dl></section>
+      <section class="doc-sec"><h3>Charges</h3><div id="dItems"></div><div class="totals" id="dTotals"></div></section>
+      <section class="doc-sec"><h3>Terms</h3><ul class="terms" id="dTerms"></ul></section>
+      <section class="doc-sec" id="dPaySec" hidden><h3>Payment details</h3><p class="pre" id="dPay"></p></section>
+      <section class="doc-sec" id="dNotesSec" hidden><h3>Notes</h3><p class="pre" id="dNotes"></p></section>
+
+      <div class="no-print">
+        <a class="btn" id="acceptBtn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Accept quotation</span></a>
+        <a class="btn ghost" id="askBtn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/></svg><span>Ask a question</span></a>
+        <button type="button" class="btn ghost" id="printBtn">
+          <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Save as PDF</span></button>
+      </div>
+      <footer class="doc-foot" id="dFoot"></footer>
+    </div>
+  </article>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT THESE DETAILS
+   ===================================================================== */
+const CONFIG = {
+  modelName: "Abeeha Jaffery",
+  whatsapp:  "923369886788",       // her number: clients reply here
+  instagram: "abeeha.jaffery",
+  currency:  "Rs",
+  timezone:  "Asia/Karachi",
+  workEnd:   "20:00",
+  quoteUrl:  "https://beefly5.github.io/BeeEnquire-/quote.html"
+};
+/* ===================================================================== */
+
+{
+  const $ = s => document.querySelector(s);
+  const pad = n => String(n).padStart(2, "0");
+  const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const fmt12 = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 && h < 24 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + pad(m) + " " + ap; };
+  const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return { y, m, d }; };
+  const longDate = k => { const { y, m, d } = parseKey(k); return WEEKDAYS[new Date(y, m - 1, d).getDay()] + ", " + d + " " + MONTHS[m - 1] + " " + y; };
+  const shortDate = k => { const { y, m, d } = parseKey(k); return d + " " + MONTHS[m - 1].slice(0, 3) + " " + y; };
+  const isKey = k => /^\d{4}-\d{2}-\d{2}$/.test(k || "");
+  const isTime = t => /^\d{2}:\d{2}$/.test(t || "");
+  const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(/,/g, "")); return isFinite(n) ? n : 0; };
+  const money = n => CONFIG.currency + " " + Math.round(n).toLocaleString("en-US");
+  const b64e = obj => { let bin = ""; new TextEncoder().encode(JSON.stringify(obj)).forEach(c => (bin += String.fromCharCode(c))); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const b64d = str => { const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/")); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); };
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+                  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+  function todayKey() {
+    try {
+      const p = {}; new Intl.DateTimeFormat("en-US", { timeZone: CONFIG.timezone, year: "numeric", month: "2-digit", day: "2-digit" })
+        .formatToParts(new Date()).forEach(x => (p[x.type] = x.value));
+      return `${p.year}-${p.month}-${p.day}`;
+    } catch (e) { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  }
+  const TODAY = todayKey();
+  const addDays = (k, n) => { const { y, m, d } = parseKey(k); const dt = new Date(y, m - 1, d + n); return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`; };
+  const waDigits = p => { let d = String(p || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); else if (d.startsWith("0")) d = "92" + d.slice(1); return d; };
+  const firstName = n => String(n || "").trim().split(/\s+/)[0] || "";
+
+  document.querySelectorAll("[data-name]").forEach(el => (el.textContent = CONFIG.modelName));
+  document.querySelectorAll("[data-cur]").forEach(el => (el.textContent = CONFIG.currency));
+
+  /* ---------- shared: totals and terms ---------- */
+  function calc(q) {
+    const sub = (q.it || []).reduce((a, r) => a + num(r[1]) * num(r[2]), 0);
+    const disc = Math.min(num(q.dc), sub), total = sub - disc;
+    const adv = Math.round(total * num(q.adv) / 100);
+    return { sub, disc, total, adv, bal: total - adv };
+  }
+  function termsFor(q, t) {
+    const end = fmt12(CONFIG.workEnd);
+    return [
+      num(q.adv) > 0 ? `The booking is confirmed once the ${num(q.adv)}% advance${t ? " (" + money(t.adv) + ")" : ""} is received.` : "",
+      num(q.orh) > 0 ? `Overtime is charged at ${money(q.orh)} per hour.` : "Overtime is charged on an hourly basis.",
+      `There is no overtime after ${end}, and leaving the premises at ${end} is mandatory.`,
+      "I reserve the right to leave the shoot premises at any time if I feel unsafe, uncomfortable or disrespected.",
+      "Please share any changes or cancellations as early as possible.",
+      isKey(q.vu) ? `This quotation is valid until ${longDate(q.vu)}.` : ""
+    ].filter(Boolean);
+  }
+  function fillList(ul, arr) { ul.innerHTML = ""; arr.forEach(x => { const li = document.createElement("li"); li.textContent = x; ul.appendChild(li); }); }
+  function totalsRows(box, t, q) {
+    box.innerHTML = "";
+    const add = (label, val, cls) => {
+      const r = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span");
+      r.className = "trow" + (cls ? " " + cls : ""); a.textContent = label; b.textContent = val; r.append(a, b); box.appendChild(r);
+    };
+    if (t.disc > 0) { add("Subtotal", money(t.sub)); add("Discount", "− " + money(t.disc)); }
+    add("Total", money(t.total), "total");
+    if (num(q.adv) > 0 && num(q.adv) < 100) { add(`Advance to confirm (${num(q.adv)}%)`, money(t.adv), "muted"); add("Balance", money(t.bal), "muted"); }
+    else if (num(q.adv) >= 100) add("Full payment to confirm", money(t.total), "muted");
+  }
+
+  /* ================= QUOTATION VIEW ================= */
+  function showDoc(q) {
+    document.body.classList.add("doc-mode");
+    $("#builder").hidden = true; $("#docView").hidden = false;
+    document.title = `Quotation ${q.no || ""} – ${CONFIG.modelName}`;
+    const t = calc(q);
+    $("#dNo").textContent = q.no || "—";
+    $("#dIssued").textContent = isKey(q.is) ? shortDate(q.is) : "—";
+    $("#dValid").textContent = isKey(q.vu) ? shortDate(q.vu) : "—";
+    const expired = isKey(q.vu) && q.vu < TODAY;
+    $("#dExpired").hidden = !expired;
+    if (expired) $("#dExpired").textContent = `This quotation expired on ${longDate(q.vu)}. Please message me for an updated quote.`;
+
+    const f = $("#dFor"); f.innerHTML = "";
+    const nb = document.createElement("b"); nb.textContent = q.c || "Client"; f.appendChild(nb);
+    if (q.b) { const s = document.createElement("span"); s.textContent = q.b; f.appendChild(s); }
+
+    const shoot = [
+      ["Type", q.k],
+      ["Date", isKey(q.d) ? longDate(q.d) : ""],
+      ["Time", isTime(q.s) && isTime(q.e) ? `${fmt12(q.s)} – ${fmt12(q.e)}` : ""],
+      ["Location", q.l],
+      ["Outfits", [q.o, q.ot].filter(Boolean).join(" – ")],
+      ["Combos", q.cb],
+      ["Videos", q.v]
+    ].filter(r => r[1]);
+    const dl = $("#dShoot"); dl.innerHTML = "";
+    shoot.forEach(r => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = r[0]; dd.textContent = r[1]; d.append(dt, dd); dl.appendChild(d); });
+    $("#dShootSec").hidden = !shoot.length;
+
+    const items = $("#dItems"); items.innerHTML = "";
+    (q.it || []).forEach(r => {
+      const row = document.createElement("div"), left = document.createElement("div"), b = document.createElement("b"), sm = document.createElement("small"), amt = document.createElement("span");
+      row.className = "item"; b.textContent = r[0] || "Charge";
+      sm.textContent = `${num(r[1]).toLocaleString("en-US")} × ${money(num(r[2]))}`;
+      amt.textContent = money(num(r[1]) * num(r[2]));
+      left.append(b, sm); row.append(left, amt); items.appendChild(row);
+    });
+    totalsRows($("#dTotals"), t, q);
+    fillList($("#dTerms"), termsFor(q, t));
+    $("#dPaySec").hidden = !q.pay; $("#dPay").textContent = q.pay || "";
+    $("#dNotesSec").hidden = !q.nt; $("#dNotes").textContent = q.nt || "";
+
+    const shootRef = `${q.b ? q.b + " " : ""}shoot${isKey(q.d) ? " on " + longDate(q.d) : ""}`;
+    const acceptText = `Hi ${CONFIG.modelName}! ♡ I accept quotation ${q.no || ""} for the ${shootRef} – total ${money(t.total)}. Please let me know the next steps.`;
+    const askText = `Hi ${CONFIG.modelName}! I have a question about quotation ${q.no || ""} for the ${shootRef}: `;
+    $("#acceptBtn").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(acceptText)}`;
+    $("#askBtn").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(askText)}`;
+    $("#acceptBtn").hidden = expired;
+    const foot = $("#dFoot"); foot.textContent = CONFIG.modelName + " · +" + CONFIG.whatsapp.replace(/^92/, "92 ").replace(/(\d{3})(\d{7})$/, "$1 $2");
+    if (CONFIG.instagram) {
+      foot.append(" · ");
+      const a = document.createElement("a"); a.href = "https://www.instagram.com/" + encodeURIComponent(CONFIG.instagram) + "/"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "@" + CONFIG.instagram;
+      foot.appendChild(a);
+    }
+    window.scrollTo(0, 0);
+  }
+  $("#printBtn").addEventListener("click", () => window.print());
+
+  /* ================= BUILDER ================= */
+  const PRESETS = {
+    day: ["Shoot fee – full day", () => 1],
+    half: ["Shoot fee – half day", () => 1],
+    hour: ["Hourly rate", () => hours() || 1],
+    outfit: ["Per outfit", () => intOr($("#qOutfits").value, 1)],
+    combo: ["Per combo", () => intOr($("#qCombos").value, 1)],
+    video: ["Per video", () => intOr($("#qVideos").value, 1)],
+    travel: ["Travel", () => 1],
+    custom: ["", () => 1]
+  };
+  const intOr = (v, d) => { const n = parseInt(v, 10); return n > 0 ? n : d; };
+  function hours() { const s = $("#qStart").value, e = $("#qEnd").value; if (!isTime(s) || !isTime(e)) return 0; const h = (toMin(e) - toMin(s)) / 60; return h > 0 ? h : 0; }
+
+  function addItem(desc, qty, rate, focus) {
+    const row = document.createElement("div"); row.className = "irow";
+    row.innerHTML = `<input type="text" class="i-desc" placeholder="Description">
+      <div class="i-nums">
+        <label><span>Qty</span><input type="number" class="i-qty" inputmode="decimal" min="0" step="any"></label>
+        <label><span>Rate</span><input type="number" class="i-rate" inputmode="numeric" min="0" placeholder="0"></label>
+        <b class="i-amt"></b>
+        <button type="button" class="i-del" aria-label="Remove charge">×</button>
+      </div>`;
+    row.querySelector(".i-desc").value = desc || "";
+    row.querySelector(".i-qty").value = qty == null ? 1 : qty;
+    row.querySelector(".i-rate").value = rate || "";
+    row.querySelector(".i-del").addEventListener("click", () => { row.remove(); if (!$("#items").children.length) addItem("", 1, ""); live(); });
+    $("#items").appendChild(row);
+    if (focus) (desc ? row.querySelector(".i-rate") : row.querySelector(".i-desc")).focus();
+    live();
+  }
+  document.querySelectorAll("[data-preset]").forEach(btn => btn.addEventListener("click", () => {
+    const [desc, qty] = PRESETS[btn.dataset.preset]; addItem(desc, qty(), "", true);
+  }));
+  const readItems = () => [...document.querySelectorAll("#items .irow")].map(r => [
+    r.querySelector(".i-desc").value.trim(), num(r.querySelector(".i-qty").value), num(r.querySelector(".i-rate").value)
+  ]);
+
+  function draft() {
+    const kind = document.querySelector('input[name="qkind"]:checked');
+    const v = id => $("#" + id).value.trim();
+    return {
+      no: v("qNo"), is: TODAY, vu: addDays(TODAY, num($("#qValid").value) || 7),
+      c: v("qClient"), b: v("qBrand"), p: v("qPhone"), k: kind ? kind.value : "",
+      d: v("qDate"), s: v("qStart"), e: v("qEnd"), l: v("qLoc"),
+      o: v("qOutfits"), ot: v("qOutfitType"), cb: v("qCombos"), v: v("qVideos"),
+      it: readItems().filter(r => r[0] || r[2] > 0),
+      dc: num(v("qDisc")) || 0, orh: num(v("qOrh")) || 0, adv: num($("#qAdv").value), pay: v("qPay"), nt: v("qNotes")
+    };
+  }
+  function live() {
+    document.querySelectorAll("#items .irow").forEach(r => {
+      r.querySelector(".i-amt").textContent = money(num(r.querySelector(".i-qty").value) * num(r.querySelector(".i-rate").value));
+    });
+    const q = draft();
+    totalsRows($("#liveTotals"), calc(q), q);
+    fillList($("#termsPreview"), termsFor(q, null));
+    $("#result").hidden = true;
+  }
+  $("#builder").addEventListener("input", live);
+  $("#builder").addEventListener("change", live);
+
+  function compact(q) {
+    const out = {};
+    Object.keys(q).forEach(k => { const val = q[k]; if (val === "" || val === 0 || val == null || (Array.isArray(val) && !val.length)) return; out[k] = val; });
+    if (q.adv === 0) delete out.adv;
+    return out;
+  }
+
+  $("#createBtn").addEventListener("click", () => {
+    const q = draft();
+    const okClient = q.c.length > 1, okItems = q.it.some(r => r[2] > 0);
+    $("#b-client").classList.toggle("bad", !okClient);
+    $("#b-items").classList.toggle("bad", !okItems);
+    if (!okClient || !okItems) { (okClient ? $("#b-items") : $("#b-client")).scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!q.no) { q.no = newNo(); $("#qNo").value = q.no; }
+    store.set("quoteTerms", { orh: $("#qOrh").value, adv: $("#qAdv").value, valid: $("#qValid").value, pay: $("#qPay").value });
+
+    const link = CONFIG.quoteUrl.split("#")[0] + "#q=" + b64e(compact(q));
+    const t = calc(q);
+    $("#linkBox").textContent = link;
+    const msg = `Hi${q.c ? " " + firstName(q.c) : ""}! ♡ Thank you for sharing the details. Here's my quotation for the ${q.b ? q.b + " " : ""}shoot${isKey(q.d) ? " on " + longDate(q.d) : ""} (total ${money(t.total)}):\n\n${link}\n\nPlease have a look and let me know if you have any questions.`;
+    const to = waDigits(q.p);
+    $("#sendBtn").href = to ? `https://wa.me/${to}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    $("#previewBtn").href = "#q=" + link.split("#q=")[1];
+    $("#copyBtn").textContent = "Copy link";
+    $("#result").hidden = false;
+    $("#result").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("#copyBtn").addEventListener("click", async () => {
+    const text = $("#linkBox").textContent;
+    try { await navigator.clipboard.writeText(text); $("#copyBtn").textContent = "Copied ✓"; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($("#linkBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#copyBtn").textContent = "Link selected – tap Copy"; }
+  });
+
+  function newNo() { return "Q-" + TODAY.slice(2).replace(/-/g, "") + "-" + pad(Math.floor(Math.random() * 100)); }
+
+  function prefill(ev) {
+    const set = (id, val) => { if (val != null && val !== "") $("#" + id).value = val; };
+    set("qClient", ev.c); set("qBrand", ev.b); set("qPhone", ev.p);
+    if (isKey(ev.d)) set("qDate", ev.d);
+    if (isTime(ev.s)) set("qStart", ev.s);
+    if (isTime(ev.e)) set("qEnd", ev.e);
+    set("qLoc", ev.l); set("qOutfits", ev.o); set("qOutfitType", ev.ot); set("qCombos", ev.cb); set("qVideos", ev.v);
+    if (ev.k) document.querySelectorAll('input[name="qkind"]').forEach(r => (r.checked = r.value === ev.k));
+  }
+
+  function initBuilder() {
+    const saved = store.get("quoteTerms");
+    if (saved) {
+      if (saved.orh) $("#qOrh").value = saved.orh;
+      if (saved.adv != null) $("#qAdv").value = saved.adv;
+      if (saved.valid) $("#qValid").value = saved.valid;
+      if (saved.pay) $("#qPay").value = saved.pay;
+    }
+    $("#qNo").value = newNo();
+    if (!$("#items").children.length) addItem("Shoot fee", 1, "");
+    live();
+  }
+
+  /* ================= ROUTING ================= */
+  function route() {
+    const h = location.hash;
+    let m = h.match(/^#q=([\w-]+)$/);
+    if (m) { try { const q = b64d(m[1]); if (q && Array.isArray(q.it)) { showDoc(q); return; } } catch (e) {} }
+    document.body.classList.remove("doc-mode");
+    $("#docView").hidden = true; $("#builder").hidden = false;
+    document.title = "Quotation builder – " + CONFIG.modelName;
+    m = h.match(/^#new=([\w-]+)$/);
+    if (m) {
+      try { prefill(b64d(m[1])); } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+      live();
+    }
+  }
+  window.addEventListener("hashchange", route);
+  initBuilder();
+  route();
+}
+</script>
+</body>
+</html>

@@ -511,11 +511,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
   <section class="card done" id="eventView" hidden>
     <div class="tick"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg></div>
     <h2>Add this shoot to your calendar</h2>
-    <p class="sub">Tap the button and your iPhone will offer to save it to Calendar.</p>
+    <p class="sub">Save the shoot to your iPhone calendar, or create a quotation for this client.</p>
     <dl class="sum" id="evSummary"></dl>
     <button class="btn" type="button" id="evAdd">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
       <span>Add to Calendar</span></button>
+    <a class="btn ghost" id="evQuote" href="quote.html">
+      <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>
+      <span>Create quotation</span></a>
     <a class="linkbtn" href="./">Open booking page</a>
   </section>
 </div>
@@ -812,7 +815,8 @@ const CONFIG = {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
   const shootEvent = b => ({ d: b.date, s: b.start, e: b.end, t: `Shoot – ${b.brand} (${b.kind})`, l: b.location,
-    n: [`Client: ${b.client} · ${b.phone}`, `Outfits: ${b.outfits}${b.outfitType ? " – " + b.outfitType : ""}`, `Combos: ${b.combos}`, `Videos: ${b.videos}`, b.team ? `Team: ${b.team}` : ""].filter(Boolean).join("\n").slice(0, 400) });
+    n: [`Client: ${b.client} · ${b.phone}`, `Outfits: ${b.outfits}${b.outfitType ? " – " + b.outfitType : ""}`, `Combos: ${b.combos}`, `Videos: ${b.videos}`, b.team ? `Team: ${b.team}` : ""].filter(Boolean).join("\n").slice(0, 400),
+    c: b.client, p: b.phone, b: b.brand, k: b.kind, o: b.outfits, ot: b.outfitType, cb: b.combos, v: b.videos });
   function eventLink(b) {
     const base = (CONFIG.pageUrl || location.href.split("#")[0]).split("#")[0];
     return base + "#event=" + b64e(shootEvent(b));
@@ -880,6 +884,7 @@ const CONFIG = {
     const ok = ev && /^\d{4}-\d{2}-\d{2}$/.test(ev.d) && /^\d{2}:\d{2}$/.test(ev.s) && /^\d{2}:\d{2}$/.test(ev.e);
     if (ok) {
       state.ev = ev;
+      $("#evQuote").href = "quote.html#new=" + m[1];
       const sum = $("#evSummary"); sum.innerHTML = "";
       [["Shoot", ev.t], ["Date", longDate(ev.d)], ["Time", `${fmt12(ev.s)} – ${fmt12(ev.e)}`], ["Location", ev.l], ["Details", ev.n]]
         .filter(r => r[1]).forEach(r => {
