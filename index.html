@@ -293,7 +293,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
     </svg>
     <div class="set-name"><h1 class="name" data-name><span>Abeeha</span><span>Jaffery</span></h1></div>
   </div>
-  <p class="welcome">Hi, thank you so much for reaching out! I'd love to be part of your shoot. Please take a quick look at my guidelines, then pick a date and share the details below. I'll confirm my availability shortly.</p>
+  <p class="welcome">Hi, thank you so much for reaching out! I'd love to be part of your shoot. Please take a quick look at my guidelines, then share your shoot details below. I'll review them and send you a quotation.</p>
   <a class="ig" data-ig target="_blank" rel="noopener" hidden><span>See my work on Instagram</span><b data-ig-handle></b></a>
 </header>
 
@@ -480,8 +480,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
           <input type="text" id="signature" autocomplete="name">
           <em class="errmsg">Please type your full name.</em></label>
         <div class="sigmeta"><span>Signed on</span><span id="sigDate"></span></div>
-        <button class="btn" type="submit" id="submitBtn">Send booking request ♡</button>
-        <p class="fine">This sends a request. Your booking is confirmed once I reply.</p>
+        <button class="btn" type="submit" id="submitBtn">Request a quotation ♡</button>
+        <p class="fine">I'll review your details and send you a quotation on WhatsApp.</p>
       </section>
     </form>
   </main>
@@ -830,7 +830,7 @@ const CONFIG = {
   }
   function message(b, withCalLink) {
     const line = r => `${r[0]} ${r[1]}: ${r[2]}`, a = agreeRow(b);
-    const out = [`Hi ${CONFIG.modelName}! ♡ I'd like to book a shoot.`, "", "*Shoot Asks*"];
+    const out = [`Hi ${CONFIG.modelName}! ♡ I'd like a quotation for a shoot.`, "", "*Shoot Asks*"];
     askRows(b).forEach(r => out.push(line(r)));
     out.push("", "*Contact*");
     contactRows(b).forEach(r => out.push(line(r)));
@@ -856,7 +856,7 @@ const CONFIG = {
         saved = !!(await r.json()).ok;
       } catch (err) { saved = false; }
     }
-    btn.disabled = false; btn.textContent = "Send booking request ♡";
+    btn.disabled = false; btn.textContent = "Request a quotation ♡";
     showDone(b, saved);
   });
 
@@ -864,8 +864,8 @@ const CONFIG = {
     state.sent = b;
     $("#doneTitle").textContent = `Thank you, ${b.client.split(/\s+/)[0]}!`;
     $("#doneMsg").textContent = b.moodCount
-      ? "Your request is ready. Tap below to send it to me on WhatsApp, then send your mood board files to the same chat. I'll confirm my availability shortly."
-      : "Your request is ready. Just tap below to send it to me on WhatsApp, and I'll confirm my availability shortly.";
+      ? "Your request is ready. Tap below to send it to me on WhatsApp, then send your mood board files to the same chat. I'll review it and send you a quotation."
+      : "Your request is ready. Just tap below to send it to me on WhatsApp, and I'll review it and send you a quotation.";
     $("#moodStep").hidden = !b.moodCount;
     $("#moodNote").textContent = "";
     const sum = $("#summary"); sum.innerHTML = "";
