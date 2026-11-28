@@ -144,7 +144,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
 .btn.ghost{background:transparent;color:var(--ink);border-color:rgba(43,28,23,.3);margin-top:10px}
 .btn.ghost:hover{background:var(--stone);border-color:var(--ink)}
 .fine{font-size:13.5px;color:var(--muted);text-align:center;margin-top:12px;font-weight:300}
-.linkbtn{display:block;margin:16px auto 0;padding:8px;border:0;background:none;font:inherit;font-size:14.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn{display:block;text-align:center;margin:16px auto 0;padding:8px;border:0;background:none;font:inherit;font-size:14.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* ---------- confirmation ---------- */
 .done{text-align:center}
@@ -446,10 +446,23 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
     <a class="btn ghost" id="mailBtn">
       <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
       <span>Send by email</span></a>
-    <a class="btn ghost" id="calBtn" target="_blank" rel="noopener">
+    <button class="btn ghost" type="button" id="calBtn">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
-      <span>Add to your Google Calendar</span></a>
+      <span>Add to your calendar</span></button>
+    <a class="linkbtn" id="gcalLink" target="_blank" rel="noopener">Using Google Calendar? Add it there</a>
     <button class="linkbtn" type="button" id="editBtn">Edit request</button>
+  </section>
+
+  <!-- Opened from the link in a WhatsApp request: saves the shoot to her calendar -->
+  <section class="card done" id="eventView" hidden>
+    <div class="tick"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg></div>
+    <h2>Add this shoot to your calendar</h2>
+    <p class="sub">Tap the button and your iPhone will offer to save it to Calendar.</p>
+    <dl class="sum" id="evSummary"></dl>
+    <button class="btn" type="button" id="evAdd">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg>
+      <span>Add to Calendar</span></button>
+    <a class="linkbtn" href="./">Open booking page</a>
   </section>
 </div>
 
@@ -467,6 +480,7 @@ const CONFIG = {
   modelName: "Abeeha Jaffery",      // shown on the page and in messages
   whatsapp:  "923369886788",        // country code + number, digits only
   instagram: "abeeha.jaffery",      // Instagram username, without @
+  pageUrl:   "https://beefly5.github.io/BeeEnquire-/",  // this page's web address
   email:     "",                    // optional, e.g. "you@gmail.com" (adds an email button)
   timezone:  "Asia/Karachi",
   workStart: "07:00",               // 24-hour format
@@ -696,14 +710,49 @@ const CONFIG = {
     return rows(b).filter(r => !["Date", "Time", "Location"].includes(r[1]))
       .map(r => `${r[1]}: ${r[2]}`).join("\n").slice(0, 900);
   }
-  function gcalLink(b) {
-    const p = new URLSearchParams({
-      action: "TEMPLATE",
-      text: `Shoot – ${b.client}${b.brand ? " (" + b.brand + ")" : ""}`,
-      dates: `${stamp(b.date, b.start)}/${stamp(b.date, b.end)}`,
-      ctz: CONFIG.timezone, location: b.location, details: calDetails(b)
-    });
-    return "https://calendar.google.com/calendar/render?" + p.toString();
+  /* ---------- calendar files (.ics) — open straight into iPhone Calendar ---------- */
+  const b64e = obj => { let bin = ""; new TextEncoder().encode(JSON.stringify(obj)).forEach(c => (bin += String.fromCharCode(c))); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const b64d = str => { const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/")); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); };
+  function utcStamp(key, t) {
+    const { y, m, d } = parseKey(key), [hh, mm] = t.split(":").map(Number);
+    const guess = Date.UTC(y, m - 1, d, hh, mm);
+    let off;
+    try { const p = tzParts(new Date(guess)); off = (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - guess) / 60000; }
+    catch (e) { off = -new Date(guess).getTimezoneOffset(); }
+    return new Date(guess - off * 60000).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  }
+  const icsEsc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  function fold(line) {
+    const ch = Array.from(line), out = [];
+    while (ch.length > 60) out.push(ch.splice(0, 60).join(""));
+    out.push(ch.join(""));
+    return out.join("\r\n ");
+  }
+  function makeIcs(ev) {
+    return [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Shoot Booking//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+      `UID:${ev.d.replace(/-/g, "")}${ev.s.replace(":", "")}-${Math.random().toString(36).slice(2)}@shoot-booking`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
+      `DTSTART:${utcStamp(ev.d, ev.s)}`, `DTEND:${utcStamp(ev.d, ev.e)}`,
+      `SUMMARY:${icsEsc(ev.t)}`, `LOCATION:${icsEsc(ev.l || "")}`, `DESCRIPTION:${icsEsc(ev.n || "")}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Shoot reminder", "TRIGGER:-PT2H", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].map(fold).join("\r\n");
+  }
+  function openIcs(ev, filename) {
+    const ics = makeIcs(ev);
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) { location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  const shootEvent = b => ({ d: b.date, s: b.start, e: b.end, t: `Shoot – ${b.client}${b.brand ? " (" + b.brand + ")" : ""}`, l: b.location, n: calDetails(b) });
+  function eventLink(b) {
+    const base = (CONFIG.pageUrl || location.href.split("#")[0]).split("#")[0];
+    return base + "#event=" + b64e(shootEvent(b));
   }
   function clientCalLink(b) {
     const details = [`Photoshoot with ${CONFIG.modelName}`, "Status: requested – awaiting confirmation", b.type ? "Shoot type: " + b.type : "", b.maps ? "Map: " + b.maps : ""].filter(Boolean).join("\n");
@@ -717,7 +766,7 @@ const CONFIG = {
   function message(b, withCalLink) {
     const out = [`Hi ${CONFIG.modelName}! ♡ I'd like to book a shoot:`, ""];
     rows(b).forEach(r => out.push(`${r[0]} ${r[1]}: ${r[2]}`));
-    if (withCalLink) out.push("", "➕ Add to your calendar:", gcalLink(b));
+    if (withCalLink) out.push("", "➕ Tap to add this shoot to your calendar:", eventLink(b));
     return out.join("\n");
   }
 
@@ -760,14 +809,43 @@ const CONFIG = {
     $("#mailBtn").hidden = !CONFIG.email;
     $("#mailBtn").href = `mailto:${CONFIG.email}?subject=${encodeURIComponent("Shoot booking request – " + longDate(b.date))}&body=${encodeURIComponent(text)}`;
     $("#mailBtn span").textContent = "Email " + CONFIG.email;
-    $("#calBtn").href = clientCalLink(b);
+    $("#gcalLink").href = clientCalLink(b);
     $("#formView").hidden = true; $("#doneView").hidden = false;
     $("#doneView").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  $("#calBtn").addEventListener("click", () => {
+    const b = state.sent; if (!b) return;
+    openIcs({ d: b.date, s: b.start, e: b.end, t: `Photoshoot with ${CONFIG.modelName} (requested)`, l: b.location,
+      n: [`Photoshoot with ${CONFIG.modelName}`, "Status: requested – awaiting confirmation", b.type ? "Shoot type: " + b.type : "", b.outfits ? "Outfits: " + b.outfits : "", b.maps ? "Map: " + b.maps : ""].filter(Boolean).join("\n") }, "photoshoot.ics");
+  });
+
+  /* ---------- "add to calendar" link from a WhatsApp request ---------- */
+  function route() {
+    const m = location.hash.match(/^#event=([\w-]+)$/);
+    let ev = null;
+    if (m) { try { ev = b64d(m[1]); } catch (e) { ev = null; } }
+    const ok = ev && /^\d{4}-\d{2}-\d{2}$/.test(ev.d) && /^\d{2}:\d{2}$/.test(ev.s) && /^\d{2}:\d{2}$/.test(ev.e);
+    if (ok) {
+      state.ev = ev;
+      const sum = $("#evSummary"); sum.innerHTML = "";
+      [["Shoot", ev.t], ["Date", longDate(ev.d)], ["Time", `${fmt12(ev.s)} – ${fmt12(ev.e)}`], ["Location", ev.l], ["Details", ev.n]]
+        .filter(r => r[1]).forEach(r => {
+          const div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+          dt.textContent = r[0]; dd.textContent = r[1]; div.append(dt, dd); sum.appendChild(div);
+        });
+      $("#formView").hidden = true; $("#doneView").hidden = true; $("#eventView").hidden = false;
+      document.title = "Add shoot to calendar";
+    } else if (!$("#eventView").hidden) {
+      $("#eventView").hidden = true; $("#formView").hidden = false;
+    }
+  }
+  $("#evAdd").addEventListener("click", () => state.ev && openIcs(state.ev, "shoot.ics"));
+  window.addEventListener("hashchange", route);
+
   $("#editBtn").addEventListener("click", () => { $("#doneView").hidden = true; $("#formView").hidden = false; $("#sec-date").scrollIntoView({ behavior: "smooth" }); });
 
   /* ---------- go ---------- */
-  renderCal(); fillTimes();
+  renderCal(); fillTimes(); route();
 }
 </script>
 </body>
