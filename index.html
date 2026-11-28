@@ -340,8 +340,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
     <form id="booking" novalidate>
 
       <section class="card" id="sec-date">
-        <h2>Pick a date</h2>
-        <p class="sub">Choose your preferred shoot day.</p>
+        <h2>Exact shoot date</h2>
+        <p class="sub">Choose the day of the shoot.</p>
         <div class="cal">
           <div class="cal-head">
             <button type="button" class="cal-nav" id="prevM" aria-label="Previous month"><svg viewBox="0 0 14 14"><path d="M9 2L4 7l5 5"/></svg></button>
@@ -390,41 +390,45 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
       </section>
 
       <section class="card">
-        <h2>About the shoot</h2>
-        <p class="sub">A few details so I can prepare.</p>
-        <label class="field" id="f-name"><span>Your name</span>
-          <input type="text" id="clientName" autocomplete="name" placeholder="Full name">
-          <em class="errmsg">Please add your name.</em></label>
-        <label class="field"><span>Brand / company <i class="opt">(optional)</i></span>
-          <input type="text" id="brand" autocomplete="organization" placeholder="Brand, studio or agency"></label>
-        <div class="row2">
-          <label class="field" id="f-phone"><span>WhatsApp / phone</span>
-            <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx">
-            <em class="errmsg">Please add a contact number.</em></label>
-          <label class="field" id="f-email"><span>Email <i class="opt">(optional)</i></span>
-            <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@email.com">
-            <em class="errmsg">That email doesn't look right.</em></label>
+        <h2>Shoot asks</h2>
+        <p class="sub">Could you please share a few details about the shoot? This will help me understand the scope of the project better. Thank you!</p>
+        <label class="field" id="f-brand"><span>Name of brand</span>
+          <input type="text" id="brand" autocomplete="organization" placeholder="Brand name">
+          <em class="errmsg">Please add the brand name.</em></label>
+        <div class="field" id="f-kind"><span>Type of shoot</span>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="kind" value="Web"><span>Web</span></label>
+            <label class="chip"><input type="radio" name="kind" value="Campaign"><span>Campaign</span></label>
+            <label class="chip"><input type="radio" name="kind" value="Web & campaign"><span>Both</span></label>
+          </div>
+          <em class="errmsg">Please choose web or campaign.</em>
         </div>
-        <label class="field" id="f-type"><span>Type of shoot</span>
-          <select id="shootType">
-            <option value="">Select</option>
-            <option>Fashion / editorial</option>
-            <option>Brand / commercial</option>
-            <option>Product / e-commerce</option>
-            <option>Bridal / formal wear</option>
-            <option>Video / TVC</option>
-            <option>Portfolio / test shoot</option>
-            <option>Other</option>
-          </select>
-          <em class="errmsg">Please choose the type of shoot.</em></label>
-        <label class="field" id="f-outfits"><span>Number of outfits</span>
-          <select id="outfits">
-            <option value="">Select</option>
-            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
-            <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
-            <option value="More than 10">More than 10</option>
-          </select>
-          <em class="errmsg">Please choose the number of outfits.</em></label>
+        <div class="row2">
+          <label class="field" id="f-outfits"><span>Number of outfits</span>
+            <select id="outfits"><option value="">Select</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option value="More than 10">More than 10</option></select>
+            <em class="errmsg">Please choose a number.</em></label>
+          <label class="field" id="f-combos"><span>Number of combos</span>
+            <select id="combos"><option value="">Select</option><option>None</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option value="More than 10">More than 10</option></select>
+            <em class="errmsg">Please choose a number.</em></label>
+        </div>
+        <label class="field" id="f-otype"><span>Type of outfits</span>
+          <input type="text" id="outfitType" placeholder="e.g. lawn suits, formal wear, western">
+          <em class="errmsg">Please describe the outfits.</em></label>
+        <label class="field" id="f-videos"><span>Number of videos</span>
+          <select id="videos"><option value="">Select</option><option>None</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option value="More than 10">More than 10</option></select>
+          <em class="errmsg">Please choose a number.</em></label>
+        <div class="field" id="f-team"><span>Team involved</span>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="team" value="Photographer"><span>Photographer</span></label>
+            <label class="chip"><input type="checkbox" name="team" value="Videographer"><span>Videographer</span></label>
+            <label class="chip"><input type="checkbox" name="team" value="Makeup artist"><span>Makeup artist</span></label>
+            <label class="chip"><input type="checkbox" name="team" value="Hair stylist"><span>Hair stylist</span></label>
+            <label class="chip"><input type="checkbox" name="team" value="Stylist"><span>Stylist</span></label>
+            <label class="chip"><input type="checkbox" name="team" value="Creative director"><span>Creative director</span></label>
+          </div>
+          <input type="text" id="teamOther" class="mood-link" placeholder="Others or names (optional)">
+          <em class="errmsg">Please tell me who will be on set.</em>
+        </div>
         <div class="field"><span>Where will the photos be used?</span>
           <div class="chips">
             <label class="chip"><input type="checkbox" name="usage" value="Social media"><span>Social media</span></label>
@@ -446,6 +450,22 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ox);box-
           </label>
           <div class="thumbs" id="thumbs"></div>
           <input type="url" id="moodLink" class="mood-link" inputmode="url" placeholder="Or paste a Pinterest or Drive link">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Your details</h2>
+        <p class="sub">So I can get back to you.</p>
+        <label class="field" id="f-name"><span>Your name</span>
+          <input type="text" id="clientName" autocomplete="name" placeholder="Full name">
+          <em class="errmsg">Please add your name.</em></label>
+        <div class="row2">
+          <label class="field" id="f-phone"><span>WhatsApp / phone</span>
+            <input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="+92 3xx xxxxxxx">
+            <em class="errmsg">Please add a contact number.</em></label>
+          <label class="field" id="f-email"><span>Email <i class="opt">(optional)</i></span>
+            <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@email.com">
+            <em class="errmsg">That email doesn't look right.</em></label>
         </div>
       </section>
 
@@ -697,11 +717,16 @@ const CONFIG = {
       ["#f-start", !!$("#start").value],
       ["#f-end", !!$("#end").value],
       ["#f-loc", $("#location").value.trim().length > 2],
+      ["#f-brand", $("#brand").value.trim().length > 1],
+      ["#f-kind", !!document.querySelector('input[name="kind"]:checked')],
+      ["#f-outfits", !!$("#outfits").value],
+      ["#f-combos", !!$("#combos").value],
+      ["#f-otype", $("#outfitType").value.trim().length > 1],
+      ["#f-videos", !!$("#videos").value],
+      ["#f-team", !!document.querySelector('input[name="team"]:checked') || $("#teamOther").value.trim().length > 1],
       ["#f-name", $("#clientName").value.trim().length > 1],
       ["#f-phone", $("#phone").value.replace(/\D/g, "").length >= 7],
       ["#f-email", !email || /^\S+@\S+\.\S+$/.test(email)],
-      ["#f-type", !!$("#shootType").value],
-      ["#f-outfits", !!$("#outfits").value],
       ["#f-ack", $("#agree").checked],
       ["#f-sig", $("#signature").value.trim().length > 1]
     ];
@@ -719,33 +744,34 @@ const CONFIG = {
       date: state.selected, start: v("start"), end: v("end"),
       location: v("location"), maps: v("maps"), setting: checked("setting")[0] || "",
       client: v("clientName"), brand: v("brand"), phone: v("phone"), email: v("email"),
-      type: v("shootType"), outfits: v("outfits"), usage: checked("usage"), concept: v("concept"),
+      kind: checked("kind")[0] || "", outfits: v("outfits"), outfitType: v("outfitType"), combos: v("combos"), videos: v("videos"),
+      team: checked("team").concat(v("teamOther") ? [v("teamOther")] : []).join(", "),
+      usage: checked("usage"), concept: v("concept"),
       moodCount: state.mood.length, moodDesc: moodDesc(), moodLink: v("moodLink"),
       signature: v("signature"), signedOn: longDate(TODAY)
     };
   }
-  function rows(b) {
+  function askRows(b) {
     return [
-      ["📅", "Date", longDate(b.date)],
+      ["🏷️", "Brand", b.brand],
+      ["🎬", "Type of shoot", b.kind],
+      ["👗", "Outfits", b.outfits + (b.outfitType ? ` – ${b.outfitType}` : "")],
+      ["🔁", "Combos", b.combos],
+      ["🎥", "Videos", b.videos],
+      ["📅", "Exact date", longDate(b.date)],
       ["⏰", "Time", `${fmt12(b.start)} – ${fmt12(b.end)} (${dur(toMin(b.end) - toMin(b.start))})`],
       ["📍", "Location", b.location + (b.setting ? ` (${b.setting})` : "")],
       ["🗺️", "Map", b.maps],
-      ["👤", "Client", b.client + (b.brand ? ` – ${b.brand}` : "")],
-      ["📞", "Phone", b.phone],
-      ["✉️", "Email", b.email],
-      ["🎬", "Shoot type", b.type],
-      ["👗", "Outfits", b.outfits],
+      ["👥", "Team involved", b.team],
       ["📸", "Photo usage", b.usage.join(", ")],
       ["✨", "Styling / concept", b.concept],
-      ["🖼️", "Mood board", [b.moodCount ? `${b.moodDesc} (sending in this chat)` : "", b.moodLink].filter(Boolean).join(" · ")],
-      ["✅", "Guidelines", `Read & agreed (incl. hourly overtime, no overtime after ${fmt12(CONFIG.workEnd)}, right to leave an unsafe set) – signed by ${b.signature} on ${b.signedOn}`]
+      ["🖼️", "Mood board", [b.moodCount ? `${b.moodDesc} (sending in this chat)` : "", b.moodLink].filter(Boolean).join(" · ")]
     ].filter(r => r[2]);
   }
+  const contactRows = b => [["👤", "Name", b.client], ["📞", "Phone", b.phone], ["✉️", "Email", b.email]].filter(r => r[2]);
+  const agreeRow = b => ["✅", "Guidelines", `Read & agreed (incl. hourly overtime, no overtime after ${fmt12(CONFIG.workEnd)}, right to leave an unsafe set) – signed by ${b.signature} on ${b.signedOn}`];
+  const rows = b => [...askRows(b), ...contactRows(b), agreeRow(b)];
   const stamp = (key, t) => key.replace(/-/g, "") + "T" + t.replace(":", "") + "00";
-  function calDetails(b) {
-    return rows(b).filter(r => !["Date", "Time", "Location"].includes(r[1]))
-      .map(r => `${r[1]}: ${r[2]}`).join("\n").slice(0, 900);
-  }
   /* ---------- calendar files (.ics) — open straight into iPhone Calendar ---------- */
   const b64e = obj => { let bin = ""; new TextEncoder().encode(JSON.stringify(obj)).forEach(c => (bin += String.fromCharCode(c))); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const b64d = str => { const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/")); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); };
@@ -785,15 +811,19 @@ const CONFIG = {
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
-  const shootEvent = b => ({ d: b.date, s: b.start, e: b.end, t: `Shoot – ${b.client}${b.brand ? " (" + b.brand + ")" : ""}`, l: b.location,
-    n: [`Phone: ${b.phone}`, b.type ? `Shoot type: ${b.type}` : "", b.outfits ? `Outfits: ${b.outfits}` : ""].filter(Boolean).join("\n") });
+  const shootEvent = b => ({ d: b.date, s: b.start, e: b.end, t: `Shoot – ${b.brand} (${b.kind})`, l: b.location,
+    n: [`Client: ${b.client} · ${b.phone}`, `Outfits: ${b.outfits}${b.outfitType ? " – " + b.outfitType : ""}`, `Combos: ${b.combos}`, `Videos: ${b.videos}`, b.team ? `Team: ${b.team}` : ""].filter(Boolean).join("\n").slice(0, 400) });
   function eventLink(b) {
     const base = (CONFIG.pageUrl || location.href.split("#")[0]).split("#")[0];
     return base + "#event=" + b64e(shootEvent(b));
   }
   function message(b, withCalLink) {
-    const out = [`Hi ${CONFIG.modelName}! ♡ I'd like to book a shoot:`, ""];
-    rows(b).forEach(r => out.push(`${r[0]} ${r[1]}: ${r[2]}`));
+    const line = r => `${r[0]} ${r[1]}: ${r[2]}`, a = agreeRow(b);
+    const out = [`Hi ${CONFIG.modelName}! ♡ I'd like to book a shoot.`, "", "*Shoot Asks*"];
+    askRows(b).forEach(r => out.push(line(r)));
+    out.push("", "*Contact*");
+    contactRows(b).forEach(r => out.push(line(r)));
+    out.push("", line(a));
     if (withCalLink) out.push("", "➕ Tap to add this shoot to your calendar:", eventLink(b));
     return out.join("\n");
   }
@@ -810,7 +840,7 @@ const CONFIG = {
       try {
         const r = await fetch(CONFIG.calendarScriptUrl, {
           method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ date: b.date, start: b.start, end: b.end, client: b.client + (b.brand ? " (" + b.brand + ")" : ""), location: b.location, details: message(b, false) })
+          body: JSON.stringify({ date: b.date, start: b.start, end: b.end, client: b.brand + " – " + b.client, location: b.location, details: message(b, false) })
         });
         saved = !!(await r.json()).ok;
       } catch (err) { saved = false; }
